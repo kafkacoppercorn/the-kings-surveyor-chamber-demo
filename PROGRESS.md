@@ -20,3 +20,6 @@ Fit a 6-unit figure to crown, lamp, palm and bridge corners using least squares.
 
 ## First carving
 Reference 04 has a diagonally wrapped sleeve and a gaze lowered toward the lamp. The first mesh holds the pose but the sleeve and hair are bulky. Broad red shadows merge the pleats. Test sculpted returns and local occlusion against views 04, 13 and 27.
+
+## First shader pass
+The source frame at 4 s has clear frequency peaks at 6 screen pixels horizontally and 8 vertically. Decouple the 320 × 135 mask from the 800 × 450 colour buffer. Initial glow flattens the hand and mantle, wide noise overwhelms the brick bond, especially on the bridge. Next: restore joints, cool stone and shrink glow.

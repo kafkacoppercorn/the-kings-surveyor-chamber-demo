@@ -1,62 +1,71 @@
 import * as T from '../vendor/three.module.min.js'
-const vertexShader=`
-attribute vec2 detail;
-varying vec3 P,N,L;
-varying vec2 D,U;
+import {stone} from './stone.js'
+import {vertexShader,fragmentShader} from './surfaces.js'
+
+export const defaults={
+  relief:1,patina:1,occlusion:1,facets:1,gold:1,pool:1,foam:1,fall:1,
+  haze:1,glare:1,mask:1,scan:1,coarse:1,bleed:1,grain:1
+}
+const display=`
+uniform sampler2D frame;
+uniform vec2 size;
+uniform vec3 source;
+uniform float time,light,glare,mask,scan,bleed,grain,level;
+varying vec2 v;
 void main(){
- P=(modelMatrix*vec4(position,1.)).xyz;
- N=mat3(modelMatrix)*normal;
- L=position;D=detail;U=uv;
- gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
-}`
-const fragmentShader=`
-varying vec3 P,N,L;
-varying vec2 D,U;
-uniform float time,level,light,flow;
-uniform vec3 lamp;
-void main(){
- float id=floor(D.x+.5),r=length(P.xz);
- vec3 c=vec3(.18,.28,.27)*D.y;
- if(id==1.||id==4.) c=vec3(.34,.44,.32)*D.y;
- if(id==2.) c=vec3(.11,.15,.19);
- if(id==3.||id==5.) c=vec3(.21,.21,.23);
- if(id==6.) {if(flow<.01)discard;c=vec3(.27,.53,.53);}
- if(id==7.||id==8.)c=vec3(.05,.18,.23);
- if(id==8.&&r<1.6)c=vec3(.3,.72,.72);
- if(id>=9.)c=vec3(.54,.29,.26)*(.8+.4*normalize(N).y);
- c+=vec3(.8,.40,.09)*light/(1.+distance(P,lamp)*distance(P,lamp)*.36);
- if(id>=9.){
-  vec3 n=normalize(N), l=lamp-P;
-  float m=length(l),d=dot(n,normalize(l));
-  float top=dot(n,normalize(vec3(.25,1.,.32)));
-  float warmth=.17+.3*top+.27*max(d,0.)+.61/(1.+m*m*.67);
-  float oc=D.y;
-  if(id==11.)oc*=.78;
-  if(id==12.)oc*=.49;
-  if(id==14.)oc*=.28;
-  if(id==15.)oc*=1.08;
-  vec3 dark=mix(vec3(.03,.066,.094),vec3(.39,.58,.49),clamp(.24+.63*top+.18*n.z,0.,1.))*oc;
-  c=mix(vec3(.17,.085,.20),vec3(.75,.24,.25),smoothstep(.0,.54,warmth*oc));
-  c=mix(c,vec3(1.,.83,.43),smoothstep(.47,1.14,warmth*oc));
-  c+=vec3(.22,.2,.17)*pow(max(top,0.),6.)*oc;
-  if(id==13.)c=vec3(1.7,1.18,.44);
-  c=mix(dark,c,light);
- }
+ vec2 d=1./size;
+ vec3 c=texture2D(frame,v).rgb;
+ vec3 b=texture2D(frame,v+d*vec2(.91,.42)).rgb+
+        texture2D(frame,v+d*vec2(-.91,-.42)).rgb+
+        texture2D(frame,v+d*vec2(-.42,.91)).rgb+
+        texture2D(frame,v+d*vec2(.42,-.91)).rgb;
+ c=mix(c,b*.25,.54*bleed);
+ vec2 delta=(v-source.xy)*vec2(size.x/size.y,1.);
+ float radius=dot(delta,delta);
+ float lit=smoothstep(.35,.8,texture2D(frame,source.xy).r)*step(0.,source.z);
+ float glow=light*glare*lit;
+ c+=glow*(vec3(.39,.19,.04)*exp(-radius*145.)+vec3(.12,.043,.046)*exp(-radius*6.));
+ c+=glow*vec3(.055,.014,.006)*exp(-radius*760.);
+ vec2 cell=v*vec2(180.*size.x/size.y,135.);
+ vec3 phosphor=cos(6.283185*cell.x+vec3(-.84,0.,.84));
+ c*=1.+mask*.184*phosphor;
+ c*=1.+scan*.248*cos(6.283185*cell.y);
+ float noise=fract(52.982*fract(dot(gl_FragCoord.xy+floor(time*18.),vec2(.06711,.005837))));
+ c+=(noise-.5)*grain*.024;
  gl_FragColor=vec4(c,1.);
 }`
 export function createRender(canvas){
   const renderer=new T.WebGLRenderer({canvas,antialias:false})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(66.5,16/9,.035,65)
+  const target=new T.WebGLRenderTarget(800,450)
+  const settings={...defaults}
   const uniforms={}
-  for(const key of ['level','time','flow','light','lamp'])uniforms[key]={value:0}
+  for(const [key,value] of Object.entries({...defaults,level:0,time:0,flow:0,light:0,lamp:0,stone:stone(),
+    frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
+  const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms,depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:display
+  }))
+  screen.frustumCulled=false
+  const orthographic=new T.OrthographicCamera()
   function resize(){
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
     renderer.setSize(innerWidth,innerHeight,false)
+    const h=settings.coarse?450:innerHeight,w=Math.round(camera.aspect*h)
+    target.setSize(w,h)
+    uniforms.size.value.set(w,h)
   }
   resize();addEventListener('resize',resize)
-  return {scene,camera,mat,renderer,draw(args){
+  return {scene,camera,mat,renderer,settings,resize,draw(args){
+    for(const key in settings)uniforms[key].value=settings[key]
     for(const key in args)uniforms[key].value=args[key]
+    renderer.setRenderTarget(target)
     renderer.render(scene,camera)
+    const p=uniforms.source.value.copy(args.lamp).project(camera)
+    p.set(p.x*.5+.5,p.y*.5+.5,1.-Math.abs(p.z))
+    renderer.setRenderTarget(null)
+    renderer.render(screen,orthographic)
   }}
 }
