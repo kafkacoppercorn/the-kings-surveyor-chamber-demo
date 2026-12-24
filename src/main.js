@@ -147,6 +147,14 @@ function renderView({level,turn,light,flow},pose,second,weight){
   lift.localToWorld(lantern.set(-.05,3.94,1))
   camera.position.set(pose.x,pose.y,pose.z)
   camera.rotation.set(pose.p*rad,pose.a*rad,0,'YXZ')
+  // At the survey viewpoint, back away and narrow the lens together.
+  // Clip away the vault as the camera passes through its crown.
+  const blend=clamp((-pose.p-75)/15)*clamp((pose.y-level-9)/2.4)
+  const offset=5.68*blend
+  camera.position.y+=offset
+  camera.near=.035+offset*1.36
+  camera.fov=66.5-19.43*blend
+  camera.updateProjectionMatrix()
   draw({level,light:light*settings.gold,flow,lamp:lantern,time,waterTime,weight},second)
 }
 let last=performance.now()
