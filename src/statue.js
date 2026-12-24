@@ -41,25 +41,33 @@ export function statue(mat){
   const pleat=(a,v)=>pow((1+cos(12*a+sin(5*a+.6)+.58*v+sin(a*3+v)))*.5,2)
   profile(robe,[[-.23,.99,.9,.03,-.05,.64],[.08,1.02,.92],[.7,.96,.85],[1.5,.87,.76],[2.28,.665,.61],[2.91,.555,.46],[3.3,.51,.4]],
     (a,v)=>[0,(pleat(a,v)-.3)*(.17-.08*v),.64+.42*pleat(a,v)+.07*sin(5*a)],112)
-  // Overlapping asymmetric skirt panels. Compressed strips at the hem
-  // form the shaded returns, and keep the edges readable from below.
-  for(const [a0,a1,fall,slant] of [[-.94,.05,1.45,-.66],[.12,1.45,1.14,.62],[-.16,.41,2.4,-.17],[-1.88,-.75,2,.47],[1.19,2.4,1.9,-.35],[-.48,.01,2.05,.85]]){
-    b.grid(18,6,robe,(u,v,i,j)=>{
-      const q=[0,.03,.08,.28,.6,.87,1][j]
-      const a=a0+(a1-a0)*u+.17*(1-q)*sin(2*a0)
-      const y=2.78-.24*cos(a*3)-(1-q)*(fall+slant*(u-.5)+.1*cos(u*PI))
-      const groove=sin(10*a+q+.4)
-      const r=1.14-y*.152+.044*groove+.023*cos(a*17)+[ -.09,0,.03,.03,.05,.04,0 ][j]
-      return [r*sin(a),y,r*.9*cos(a),u,v,[.36,.55,.88,1,1,.86,.64][j]*(.92+.1*groove)]
+  // Cut several tapered panels from a common waist. All have a rolled
+  // outer lip, a lit ridge and a shadowed return a few centimetres behind.
+  for(const [a0,a1,fall,slant,bias] of [
+    [-1.57,-.56,1.98,.24,-.26],[-.96,-.24,1.48,.61,-.18],
+    [-.42,.02,2.1,-.28,-.35],[-.09,.28,2.28,.14,.12],
+    [.24,.76,1.68,.37,.31],[.67,1.36,2.47,-.28,.22],
+    [1.32,2.16,1.92,-.42,.35],[-1.12,-.05,.74,-.82,-.06],
+    [.04,1.22,.75,.73,.02]]){
+    b.grid(9,8,robe,(u,v,i,j)=>{
+      const q=[0,.012,.036,.105,.35,.59,.79,.96,1][j]
+      const f=[0,.01,.04,.16,.44,.68,.86,.96,.99,1][i]
+      const a=a0+(a1-a0)*f+bias*(1-q)
+      const y=3.12-.13*cos(a*3)-(1-q)*(fall+slant*(f-.5)+.07*sin(f*PI))
+      const hem=[-.11,-.01,.021,.031,.042,.044,.035,0,-.045][j]
+      const crease=[-.12,-.04,0,.03,.067,.05,.024,0,-.03,-.08][i]
+      const r=1.147-y*.164+hem+crease+(fall<1?.079:0)
+      const shade=[.37,.52,.78,1,1.09,1,.97,.74,.56,.27][i]*[.28,.44,.86,1,1,1,.99,.73,.38][j]
+      return [r*sin(a),y,r*.9*cos(a),f,q,shade]
     })
   }
   // Fitted bodice, a scalloped waist and high collar.
-  profile(robe,[[2.78,.61,.535,0,0,.45],[2.819,.752,.66],[3.01,.727,.637],[3.4,.51,.415],[3.64,.52,.45],[3.93,.62,.56,0,.04],[4.18,.67,.59,0,.04],[4.46,.72,.44],[4.58,.65,.36],[4.77,.25,.24],[4.79,.16,.17]],
-    (a,v,j)=>[j<3?-.205*cos(a*3)-.07*max(0,cos(a)):0,.014*sin(8*a+v*2),1])
+  profile(robe,[[3.095,.665,.61,0,0,.24],[3.107,.764,.685,0,0,.47],[3.16,.775,.697],[3.44,.535,.44],[3.64,.52,.45],[3.93,.62,.56,0,.04],[4.18,.67,.59,0,.04],[4.46,.72,.44],[4.58,.65,.36],[4.77,.25,.24],[4.79,.16,.17]],
+    (a,v,j)=>[j<3?-.147*cos(a*3)-.021*max(0,cos(a)):0,.014*sin(8*a+v*2),1])
   profile(skin,[[4.53,.28,.26],[4.83,.21,.205],[5.16,.237,.24,0,.02,.69]])
   // Mantle with a shaded underside, lifted over the bent right elbow.
-  profile(robe,[[3.88,.84,.59,0,0,.4],[3.91,.99,.67],[3.98,1.01,.68],[4.25,.95,.58],[4.49,.84,.48],[4.57,.69,.42],[4.72,.35,.29],[4.8,.22,.21]],
-    (a,v)=>[pow(1-v,1.8)*(.44*cos(a)+.11*sin(3*a)-.09*sin(a)),.021*sin(a*7+v),.96+.06*cos(5*a)])
+  profile(robe,[[3.5,.89,.595,0,0,.18],[3.614,1.053,.714,0,0,.32],[3.718,1.09,.75],[4.21,.973,.61],[4.49,.84,.48],[4.57,.69,.42],[4.72,.35,.29],[4.8,.22,.21]],
+    (a,v)=>[max(0,1.23-1.69*v)*(.456*cos(a)+.19*cos(2*a+.53)+.07*sin(3*a)),.022*sin(a*7+v),.93+.09*cos(5*a),0,.072*max(0,-sin(2*a))*(1-v)])
   // Heavy back cloth, hanging in broad folds.
   b.grid(58,7,robe,(u,v)=>{
     const a=1.02+u*(tau-2.04),wave=cos(a*10+v)
@@ -72,15 +80,15 @@ export function statue(mat){
   for(const side of [-1,1]){
     b.grid(36,7,robe,(u,v,i,j)=>{
       const a=u*tau,fold=cos(5*a+v)
-      const bottom=side<0?1.59+.47*sin(a)+.22*cos(a):1.66+.46*cos(a)
+      const bottom=side<0?1.91-.33*sin(a)+.16*cos(a):1.66+.46*cos(a)
       const q=[0,.025,.08,.25,.5,.75,.95,1][j]
-      const x=side<0?-.92+.2*q:.82+.28*q
-      const size=(j===0?.73:1)*(.306-q*.085+.037*fold)
-      return [x+sin(a)*size,bottom*(1-q)+(side<0?3.67:3.26)*q,.24+cos(a)*size*1.35+.18*q,u,v,(j===0?.38:.93)+.12*fold]
+      const x=side<0?-.89+.22*q:.72+.333*q
+      const size=(j===0?.73:1)*((side<0?.342:.29)-q*.081+.03*fold)
+      return [x+sin(a)*size,bottom*(1-q)+(side<0?3.67:3.13-.135*sin(a))*q,.27+cos(a)*size*1.31+(side<0?.29:.081)*q,u,v,(j===0?.38:.93)+.12*fold]
     })
   }
-  stroke(robe,[[-.86,3.53,.19,.26],[-.81,3.58,.48,.234],[-.6,3.59,.76,.216],[-.39,3.62,.88,.205]])
-  stroke(trim,[[-.48,3.62,.85,.233],[-.39,3.63,.88,.226],[-.36,3.63,.89,.16]])
+  stroke(robe,[[-.86,3.53,.19,.26],[-.81,3.58,.48,.249],[-.6,3.59,.76,.202],[-.39,3.62,.88,.157]])
+  stroke(trim,[[-.48,3.62,.85,.182],[-.39,3.63,.88,.176],[-.36,3.63,.89,.16]])
   // Open hand and individually carved fingers.
   stroke(skin,[[1.15,3.11,.48,.135],[1.34,2.86,.68,.117],[1.45,2.74,.81,.149,.081],[1.56,2.66,.89,.139,.058],[1.6,2.65,.91,.057]])
   for(let i=0;i<4;i++){
@@ -107,15 +115,15 @@ export function statue(mat){
   head(profile,stroke,oval)
   // Bow the head about the neck. The ends of the curls stay on the cape.
   for(let i=first;i<b.pos.length;i+=3){
-    const y=b.pos[i+1]-5.28,z=b.pos[i+2],a=.31*max(0,min(1,(y+1.02)*1.6))
-    b.pos[i]*=.9
+    const y=b.pos[i+1]-5.28,z=b.pos[i+2],a=.216*max(0,min(1,(y+1.02)*1.6))
+    b.pos[i]*=.869
     b.pos[i+1]=5.28+cos(a)*y-sin(a)*z
     b.pos[i+2]=.04+sin(a)*y+cos(a)*z
   }
   for(let i=0;i<b.pos.length;i+=3){
     const x=b.pos[i],y=b.pos[i+1]
-    if(x>1.18)b.pos[i]=1.18+.76*(x-1.18)
-    if(y<3.6&&y>2.42&&x>1.18)b.pos[i+2]*=.93
+    if(x>1.18)b.pos[i]=1.18+.69*(x-1.18)
+    if(y<3.6&&y>2.42&&x>1.18)b.pos[i+2]*=.912
   }
   const mesh=b.mesh(mat)
   carveShadows(mesh.geometry)
@@ -136,8 +144,8 @@ function head(profile,stroke,oval){
       const path=[]
       for(let j=0;j<=16;j++){
         const v=j/16,t=i*1.3,r=.042+.039*sin(PI*v)
-        path.push([s*(.215+.188*sin(PI*v)+.048*sin(17*v+t)+.242*v),
-          5.79-v*(1.38-.24*sin(i*2)),.24-i*.113-.19*sin(PI*v)+.325*v*v+.07*sin(15*v+i),j===16?.018:r])
+        path.push([s*(.215+.188*sin(PI*v)+.048*sin(17*v+t)+.257*v),
+          5.79-v*(1.32-.171*sin(i*2)),.24-i*.135-.19*sin(PI*v)+.432*v*v+.07*sin(15*v+i),j===16?.018:r])
       }
       stroke(locks,path,.84+.06*i,8)
     }
@@ -151,10 +159,10 @@ function head(profile,stroke,oval){
       return [x+.029*sin(j+i),5.48+.472*sin(a)-x*x,.445*cos(a)-.082,.071]
     }),1,8)
   }
-  profile(trim,[[5.61,.451,.491,0,-.046],[5.674,.462,.506,0,-.046],[5.75,.436,.481,0,-.046]],
-    a=>[-.038*cos(a),0,1])
+  profile(trim,[[5.615,.451,.491,0,-.046],[5.674,.462,.506,0,-.046],[5.75,.436,.481,0,-.046]],
+    a=>[-.054*cos(a),0,1])
   for(let i=0;i<22;i++){
     const a=i*tau/22
-    oval(trim,.419*sin(a),5.77-.033*cos(a),.455*cos(a)-.05,.052,.11,.056,i%2?.83:1,6)
+    oval(trim,.419*sin(a),5.767-.056*cos(a),.455*cos(a)-.05,.052,.11,.056,i%2?.83:1,6)
   }
 }

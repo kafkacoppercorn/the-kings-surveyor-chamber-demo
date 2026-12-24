@@ -38,3 +38,6 @@ Curved the arcade, added a recessed band and repeated arches on the rear drum, a
 
 ## Rendering panel and takeover
 B holds the shot and mechanical travel while the water and grain continue. P freezes those too. Eleven views, return to saved position, Play here, R/C and free observer, coupled travel on Space and bidirectional travel on E. Chromium UI pass exercised all checkboxes, restored identical pixels at frozen 04, and verified drag, reverse and ride. Next: use the panel to isolate the missing fold contrast, then verify timing and manual travel.
+
+## Drapery
+The visibility bake alone did not rescue the pale, smooth skirt. Rolled each panel back on itself, shortened the outer pair, raised the point of the waist and cut a lower mantle. Saved the bright intermediate. The direction is closer, but the copper hue is too uniform and the emitted light can wink behind a bar of its own cage.

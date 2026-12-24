@@ -24,7 +24,7 @@ void main(){
  float radius=dot(delta,delta);
  float lit=smoothstep(.35,.8,texture2D(frame,source.xy).r)*step(0.,source.z);
  float glow=light*glare*lit;
- c+=glow*(vec3(.21,.105,.017)*exp(-radius*490.)+vec3(.063,.028,.027)*exp(-radius*13.));
+ c+=glow*(vec3(.256,.098,.005)*exp(-radius*428.)+vec3(.063,.028,.027)*exp(-radius*13.));
  c+=glow*vec3(.055,.014,.006)*exp(-radius*760.);
  vec2 cell=v*vec2(180.*size.x/size.y,135.);
  vec3 phosphor=cos(6.283185*cell.x+vec3(-.84,0.,.84));

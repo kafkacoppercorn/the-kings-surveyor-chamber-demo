@@ -157,24 +157,34 @@ vec3 carving(float id){
  vec3 l=lamp-P;
  float m=length(l),d=dot(n,normalize(l));
  float top=dot(n,normalize(vec3(.25,1.,.32)));
- float warmth=.21+.27*top+.27*max(d,0.)+.64/(1.+m*m*.67);
  float oc=mix(1.,D.y,occlusion);
  if(id==11.)oc*=.78;
- if(id==12.)oc*=.42;
- if(id==14.)oc*=.28;
+ if(id==12.)oc*=.44;
+ if(id==14.)oc*=.24;
  if(id==15.)oc*=1.08;
- vec3 dark=mix(vec3(.034,.06,.105),vec3(.39,.58,.49),sat(.21+.63*top+.18*n.z))*oc;
- float f=warmth*oc;
- vec3 c=mix(vec3(.13,.14,.196),vec3(.475,.184,.259),smoothstep(-.08,.41,f));
- c=mix(c,vec3(1.,.834,.49),smoothstep(.26,1.03,f));
- c+=vec3(.31,.28,.21)*pow(max(top,0.),6.)*oc;
- c=mix(c,vec3(.354,.346,.196),.48*(1.-smoothstep(.2,2.8,L.y)));
- if(id==13.)c=vec3(1.65,1.21,.47);
+ vec3 dark=mix(vec3(.023,.037,.066),vec3(.39,.58,.49),sat(.21+.74*top+.19*n.z))*oc;
+ float f=(.174+.34*top+.25*d+.51/(1.+m*m*.67))*oc;
+ // A trace of cool fill reaches the planes that turn away from the lamp.
+ float rim=max(.0,dot(n,normalize(vec3(-.84,.23,-.46))));
+ float cloth=float(id==9.);
+ f+=cloth*.128*oc+rim*.052;
+ float shoulder=smoothstep(.35,1.05,abs(L.x))*(1.-smoothstep(3.6,4.38,L.y));
+ f-=.094*shoulder;
  float view=dot(normalize(cameraPosition-P),normalize(vec3(lamp.x,0.,lamp.z)));
- float energy=.81+.18*smoothstep(5.,9.,level);
- if(id==13.)energy=1.;
- else c*=energy;
- return mix(dark,c,sat(light)*(.46+.54*smoothstep(-.46,.69,view)));
+ float direct=smoothstep(.48,.91,view);
+ f+=.052*direct;
+ f=mix(f,floor(f*7.+.5)/7.,.38*facets);
+ vec3 c=mix(vec3(.14,.093,.198),vec3(.514,.15,.272),smoothstep(.0,.37,f));
+ c=mix(c,vec3(1.,.705,.268),smoothstep(.29,.911,f));
+ c=mix(c,vec3(1.,.904,.746),smoothstep(.89,1.51,f));
+ c=mix(c,vec3(.314,.411,.27),sat(.36*rim+.46*(1.-smoothstep(.25,2.5,L.y))+.23*shoulder));
+ c+=vec3(.107,.01,.003)*sat(d);
+ if(id==13.)c=vec3(1.65,1.21,.47);
+ else {
+   c*=.916+.144*smoothstep(5.,9.,level);
+   c+=vec3(.046,.062,.015)*smoothstep(.0,.63,-L.x);
+ }
+ return mix(dark,c,sat(light)*(.39+.61*smoothstep(-.075,.74,view)));
 }
 void main(){
  float id=floor(D.x+.5),r=length(P.xz);
