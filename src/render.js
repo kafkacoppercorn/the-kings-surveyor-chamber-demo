@@ -10,14 +10,13 @@ export const defaults={
 // within 0.3 units of the flame. More distant occluders should hide it.
 const projection=`
 uniform sampler2D depths;
-uniform float clipNear;
 uniform vec3 source;
 varying vec2 v;
 varying float lit;
 void main(){
  v=uv;
  float z=texture2D(depths,source.xy).r;
- float distanceToStone=clipNear*65./(65.-z*(65.-clipNear));
+ float distanceToStone=.035*65./(65.-z*(65.-.035));
  float margin=min(min(source.x,source.y),min(1.-source.x,1.-source.y));
  lit=step(0.,source.z)*smoothstep(-.46,-.26,distanceToStone-source.z)*smoothstep(-.02,.12,margin);
  gl_Position=vec4(position.xy,0.,1.);
@@ -62,7 +61,7 @@ export function createRender(canvas){
   const alternate=new T.WebGLRenderTarget(1,1)
   const settings={...defaults}
   const uniforms={}
-  for(const [key,value] of Object.entries({...defaults,clipNear:.035,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
+  for(const [key,value] of Object.entries({...defaults,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
     alternate:alternate.texture,weight:0,depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -89,7 +88,6 @@ export function createRender(canvas){
       renderer.render(scene,camera)
       return
     }
-    uniforms.clipNear.value=camera.near
     renderer.setRenderTarget(target)
     renderer.render(scene,camera)
     const p=uniforms.source.value.copy(args.lamp).applyMatrix4(camera.matrixWorldInverse)
