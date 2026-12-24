@@ -62,3 +62,6 @@ The first keyboard-only ride passed through the brass bars and the return stoppe
 
 ## Rear inspection
 A lateral view revealed a straight open rim across the shoulders. Gathered the back into the mantle, added the spiral visible on the crown and adjusted the light on the face. Rechecked 04, 08, 13, 27, 31 and 34. In the overhead rise the fingertips lag the source by about 33 degrees. Check this against the moving rail gap.
+
+## Overhead phase and reflection
+Advancing the rising shot about 33 degrees puts both rail and fingertips in position at 17 and 20. The descending camera keeps the opening at the top. Dimmed the halo looking down on the lamp's metal lid, confined flecks to the edges of a soft pool reflection. Checked 08, 17, 20, 25, 29 and 31. The 08 torso is still too bright and the foreground rail stops short.

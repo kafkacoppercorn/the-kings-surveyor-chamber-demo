@@ -26,7 +26,7 @@ uniform sampler2D frame,alternate;
 uniform float weight;
 uniform vec2 size;
 uniform vec3 source;
-uniform float time,light,glare,mask,scan,bleed,grain,level;
+uniform float time,light,glare,mask,scan,bleed,grain,aperture;
 varying vec2 v;
 varying float lit;
 void main(){
@@ -40,7 +40,7 @@ void main(){
  vec2 delta=(v-source.xy)*vec2(size.x/size.y,1.);
  float radius=dot(delta,delta);
 
- float glow=light*glare*lit;
+ float glow=light*glare*lit*aperture;
  radius*=max(.86,source.z*.165);
  c+=glow*(vec3(.34,.126,.012)*exp(-radius*585.)+vec3(.073,.021,.036)*exp(-radius*8.));
  c+=glow*vec3(.12,.078,.003)*exp(-radius*1000.);
@@ -62,7 +62,7 @@ export function createRender(canvas){
   const settings={...defaults}
   const uniforms={}
   for(const [key,value] of Object.entries({...defaults,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
-    alternate:alternate.texture,weight:0,depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
+    alternate:alternate.texture,weight:0,aperture:1,depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
@@ -90,7 +90,10 @@ export function createRender(canvas){
     }
     renderer.setRenderTarget(target)
     renderer.render(scene,camera)
-    const p=uniforms.source.value.copy(args.lamp).applyMatrix4(camera.matrixWorldInverse)
+    // The top of the lantern is bronze. The bright panes face outwards.
+    const p=uniforms.source.value.copy(camera.position).sub(args.lamp).normalize()
+    uniforms.aperture.value=1-.92*Math.max(0,p.y)**2
+    p.copy(args.lamp).applyMatrix4(camera.matrixWorldInverse)
     const z=-p.z
     p.applyMatrix4(camera.projectionMatrix)
     p.set(p.x*.5+.5,p.y*.5+.5,z)

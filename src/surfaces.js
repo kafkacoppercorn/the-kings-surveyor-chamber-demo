@@ -16,7 +16,7 @@ varying vec2 D,U;
 uniform float waterTime,level,light,flow;
 uniform vec3 lamp;
 uniform sampler2D stone;
-uniform float relief, patina, pool, foam, fall, facets, gold, occlusion, haze;
+uniform float relief, patina, pool, foam, fall, facets, occlusion, haze;
 float sq(float a){return a*a;}
 float sat(float a){return clamp(a,0.,1.);}
 vec3 stonework(float id,float r){
@@ -79,7 +79,7 @@ vec3 stonework(float id,float r){
    if(channel)c+=vec3(.023,.078,.091)+vec3(.22,.038,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
    if(channel&&P.y<9.35)c=vec3(.165,.226,.261)*(.74+.31*moss);
    if(channel&&abs(r-4.92)<.02&&P.y<=9.4)c=vec3(.34,.48,.28)+vec3(.41,.211,.041)*smoothstep(1.,4.,level);
-   if(r<8.&&P.y<=2.1)c*=vec3(.71,.81,1.02);
+   if(r<8.&&P.y<2.15)c*=vec3(.71,.81,1.02);
    if(channel&&P.y<9.38)c*=.93;
  }
  if(id==0.&&r>9.4&&r<10.1)c+=vec3(.035,.081,.084);
@@ -119,25 +119,28 @@ vec3 ripples(float r){
  float a=atan(p.y,p.x),clock=waterTime;
  vec4 f=texture2D(stone,p*.24+vec2(clock*.013,-clock*.029));
  float m=smoothstep(.35,5.,level);
- float band=1.-smoothstep(1.7,4.7,abs(P.z));
+ // A soft strip of reflected green crosses the well. As the water
+ // rises above the spring line, it opens out over the whole floor.
+ float upper=smoothstep(6.6,8.35,level);
+ float band=1.-smoothstep(1.9+upper*2.,5.8+upper*2.,abs(P.z));
  float flecks=smoothstep(.44,.67,f.a+(f.b-.5)*1.46);
  float farBank=smoothstep(4.,11.,r);
  vec3 c=mix(vec3(.114,.205,.226),vec3(.027,.071,.104),farBank);
- c+=vec3(.012,.068,.064)*band;
+ c+=pool*vec3(.019,.121,.11)*band*farBank;
  c+=pool*vec3(.056,.179,.119)*(1.-m)*(1.-smoothstep(2.6,6.,r));
- c+=pool*vec3(.044,.144,.114)*(flecks-.47)*(.41+.85*farBank+.6*(1.-m));
- c+=pool*vec3(.021,.071,.083)*(1.-m);
- c+=pool*vec3(.026,.09,.13)*smoothstep(7.,8.9,level)*smoothstep(2.5,6.,r);
+ c+=pool*vec3(.044,.144,.114)*(flecks-.47)*(.06+farBank*(1.-.78*band)+.38*(1.-m));
+ c+=pool*vec3(.021,.12,.105)*(1.-m);
+ c+=pool*vec3(.026,.078,.115)*upper*smoothstep(2.5,6.,r);
  c+=vec3(.191,.126,.024)*light/(1.+sq(distance(P,lamp)*.54));
  c+=vec3(.034,.083,.05)*light*(1.-smoothstep(0.,2.8,length(p-lamp.xz*2.7)));
  // Keep the churning inner band separate from a single expanding crest.
  float swirl=sin(3.*a+5.8*r-clock*3.1)+.57*cos(5.*a-3.*r+clock*4.);
  float fine=texture2D(stone,p*.71+clock*.12).b-.5;
- float e=length(p*vec2(.91,1.))+.137*swirl+fine*.51;
+ float e=length(p*vec2(.86,1.))+.137*swirl+fine*.51;
  float wake=1.-smoothstep(1.715,1.828,e);
  wake=max(wake,step(e,2.13)*smoothstep(.41,.6,cos(r*13.+a*3.-clock*4.)+.7*swirl-.73));
  float phase=fract((clock-7.36)/1.986);
- float wavefront=1.38+2.06*phase+.046*sin(a*6.+clock)+.033*swirl;
+ float wavefront=1.59+1.57*phase+.046*sin(a*6.+clock)+.033*swirl;
  float split=sin(5.*a+clock*.62)+.55*cos(8.*a+3.*clock);
  float width=(.134-.074*phase)*sat(.49+split);
  float crest=(1.-smoothstep(width,width+.026,abs(r-wavefront)))*sat(width*52.);
@@ -207,13 +210,14 @@ vec3 carving(float id){
  }
  float overhead=smoothstep(.57,.98,normalize(cameraPosition-P).y);
  float broadside=1.-smoothstep(.2,.72,view);
- if(id==10.||id==11.||id==15.)c+=vec3(.034,.051,.056)*sat(top)*overhead;
  vec3 shade=mix(dark,c,sat(light)*(.38+.62*smoothstep(-.12,.7,view)));
  shade+=vec3(.132,.156,.101)*light*broadside*sat(top+.39);
  shade+=vec3(.041,.045,.02)*light*sat(top);
  if(id==11.||id==15.)shade+=vec3(.063,.107,.041)*broadside*light;
  if(id==13.)shade=mix(dark,vec3(1.33,.81,.19),light);
  if(id==9.)shade+=vec3(.034,-.039,.016)*smoothstep(.19,.62,abs(n.x))*light;
+ if(id==11.||id==15.)shade*=1.-overhead*vec3(.27,.18,.27);
+ else shade+=vec3(.134,.021,-.08)*overhead*light*sat(top);
  return shade;
 }
 void main(){

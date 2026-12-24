@@ -24,7 +24,9 @@ export function machine(t){
     turn=at(9.18,-5,11,-18,13,-56,16.55,-111)
   }else if(t<20.78){
     level=at(16.55,5.9,17,6.12,20.78,8.35)
-    turn=at(16.55,-73,20.78,-139)
+    // At 17 s the fingers point down-left. The rail opening sweeps
+    // another 47 degrees towards the channel before the 20 s view.
+    turn=at(16.55,-106,20.78,-172)
   }else if(t<27.69){
     level=at(20.78,5.6,23,7.53,25,8.8,27.69,9.18)
     turn=at(20.78,-98,22.5,-129,25,-164,27.69,-180)
@@ -49,7 +51,7 @@ export function shot(t,{level,turn}){
 function ebb(t){
   const level=track(t,27.14,8.22,29,6.87,31.72,5.18)
   const a=track(t,27.14,19,29,53,31.72,98)
-  return {state:{level,turn:a-185,light:1,flow:1},eye:pose(0,level+11.45,-90,a)}
+  return {state:{level,turn:a-180,light:1,flow:1},eye:pose(0,level+11.45,-90,a)}
 }
 // During the single dissolve, render both live viewpoints. Whichever has
 // more weight is also the pose the player keeps when taking over.
