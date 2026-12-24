@@ -13,7 +13,7 @@ void main(){
 export const fragmentShader=`
 varying vec3 P,N,L;
 varying vec2 D,U;
-uniform float time,level,light,flow;
+uniform float waterTime,level,light,flow;
 uniform vec3 lamp;
 uniform sampler2D stone;
 uniform float relief, patina, pool, foam, fall, facets, gold, occlusion, haze;
@@ -113,9 +113,9 @@ vec3 iron(float id){
 vec3 ripples(float r){
  vec2 p=P.xz;
  float a=atan(p.y,p.x);
- vec4 f=texture2D(stone,p*.24+vec2(time*.03,-time*.044));
- float stripe=sin(a*4.+time*2.7+r*3.);
- float wave=sin(a*3.-time*2.2+r*4.);
+ vec4 f=texture2D(stone,p*.24+vec2(waterTime*.03,-waterTime*.044));
+ float stripe=sin(a*4.+waterTime*2.7+r*3.);
+ float wave=sin(a*3.-waterTime*2.2+r*4.);
  float e=r+.15*stripe+.095*wave+.19*(f.b-.5);
  float edge=smoothstep(.46,.71,f.a+(f.b-.5)*1.65);
  float m=smoothstep(0.,6.,level);
@@ -128,7 +128,7 @@ vec3 ripples(float r){
  c+=pool*vec3(.04,.088,.121)*(1.-m);
  c+=vec3(.024,.077,.108)*smoothstep(7.,8.9,level);
  c+=vec3(.38,.178,.04)*light/(1.+sq(distance(P,lamp)*.59));
- float ring=fract((e-time*.69)*.94);
+ float ring=fract((e-waterTime*.69)*.94);
  float wake=1.-smoothstep(1.67,1.96,e);
  float crest=smoothstep(.79,.92,ring)*(1.-smoothstep(1.82,3.2,e))*smoothstep(-.4,.15,stripe+wave);
  float swirl=sat(wake+crest+step(e,1.86)*step(.76,wave)*.87);
@@ -137,11 +137,11 @@ vec3 ripples(float r){
 }
 vec3 cascade(float id){
  if(id==7.){
-   vec4 rip=texture2D(stone,vec2(P.x,P.z-time*1.95)*vec2(.4,.13));
+   vec4 rip=texture2D(stone,vec2(P.x,P.z-waterTime*1.95)*vec2(.4,.13));
    return vec3(.056,.196,.24)+fall*flow*vec3(.09,.27,.25)*smoothstep(.72,.86,rip.b);
  }
  if(flow*fall<.01)discard;
- float h=P.y+time*4.25;
+ float h=P.y+waterTime*4.25;
  vec2 uv=vec2(U.x*.88,h*.03);
  float trail=texture2D(stone,uv+vec2(.13,h*.012)).b;
  float x=uv.x+.021*sin(h*1.6+uv.x*9.)+.033*trail;
@@ -174,7 +174,7 @@ vec3 carving(float id){
  float energy=.81+.18*smoothstep(5.,9.,level);
  if(id==13.)energy=1.;
  else c*=energy;
- return mix(dark,c,sat(light*gold)*(.46+.54*smoothstep(-.46,.69,view)));
+ return mix(dark,c,sat(light)*(.46+.54*smoothstep(-.46,.69,view)));
 }
 void main(){
  float id=floor(D.x+.5),r=length(P.xz);

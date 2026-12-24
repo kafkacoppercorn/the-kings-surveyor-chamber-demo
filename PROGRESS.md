@@ -35,3 +35,6 @@ Twenty-seven local visibility maps calculated at startup carve the underside of 
 
 ## Depth and colour
 Curved the arcade, added a recessed band and repeated arches on the rear drum, a second lintel and water colour on the treads. Compare the 21 and 34 vault, which were too warm. The broad upper shadow now depends on distance. 08 lost some step contrast in the first bounce test, so reduced its strength. Next: restore the asymmetric shoulder seam and waist, then test the cycle in motion.
+
+## Rendering panel and takeover
+B holds the shot and mechanical travel while the water and grain continue. P freezes those too. Eleven views, return to saved position, Play here, R/C and free observer, coupled travel on Space and bidirectional travel on E. Chromium UI pass exercised all checkboxes, restored identical pixels at frozen 04, and verified drag, reverse and ride. Next: use the panel to isolate the missing fold contrast, then verify timing and manual travel.

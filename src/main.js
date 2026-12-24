@@ -3,62 +3,139 @@ import {machine,shot,rad,clamp} from './motion.js'
 import {createRender} from './render.js'
 import {room} from './room.js'
 import {statue} from './statue.js'
+import {panel} from './panel.js'
+
 const canvas=document.querySelector('canvas')
-const {scene,camera,mat,renderer,draw}=createRender(canvas)
+const {scene,camera,mat,renderer,draw,settings,resize}=createRender(canvas)
 const [walls,lift,water]=room(mat)
 lift.add(statue(mat))
 scene.add(walls,lift,water)
-const lantern=new T.Vector3()
-let t=0,time=0,state=machine(0),eye=shot(0,state),tour=true,frozen=false,drive=0,ride=false
-function seek(at){
-  t=time=at;state=machine(t);eye=shot(t,state)
-  drive=0;tour=false;ride=false
+const lantern=new T.Vector3(),keys=new Set()
+let t=0,time=0,waterTime=0,state=machine(0),eye=shot(0,state)
+let tour=true,frozen=false,drive=0,ride=false,inspecting=false,view=null,saved=null
+function snapshot(){
+  return {t,time,waterTime,state:{...state},eye:{...eye},drive,ride,tour,frozen,view}
 }
-const keys=new Set()
-function free(){tour=false}
+function restore(s){
+  ;({t,time,waterTime,state,eye,drive,ride,tour,frozen,view}=s)
+}
+function seek(at){
+  t=time=waterTime=at
+  state=machine(t);eye=shot(t,state)
+  drive=0;tour=false;ride=false;view=at
+}
+function free(){tour=false;view=null}
+function toggle(){
+  keys.clear()
+  inspecting=!inspecting
+  ui.show(inspecting)
+  if(!inspecting)canvas.focus()
+}
+const ui=panel({
+  frozen:()=>frozen,view:()=>view,saved:()=>saved!==null,
+  pause(){frozen=!frozen},
+  jump(at){saved??=snapshot();seek(at)},
+  close:toggle,
+  back(){restore(saved);saved=null;toggle()},
+  here(){free();saved=null;toggle()}
+},settings,resize)
+
 addEventListener('keydown',e=>{
-  if(e.repeat)return
-  keys.add(e.code)
-  if(e.code==='KeyR'){seek(0);tour=true;frozen=false}
-  if(e.code==='KeyE'){free();drive=drive?-drive:state.level>8?-1:1}
-  if(e.code==='Space'){free();ride=!ride}
-  if(e.code==='KeyP')frozen=!frozen
-  if(/^(Key[WASDQF]|Arrow)/.test(e.code))free()
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  const k=e.code
+  if(k==='KeyB'||(inspecting&&k==='Escape')){toggle();return}
+  if(k==='KeyP'){frozen=!frozen;ui.update();return}
+  if(k==='KeyR'||k==='KeyC'){
+    if(inspecting)toggle()
+    if(k==='KeyR')seek(0)
+    tour=true;frozen=false;saved=null;view=null
+    return
+  }
+  if(inspecting)return
+  if(k==='KeyE'){
+    free()
+    drive=drive?-drive:state.level>8?-1:1
+  }
+  if(k==='Space'){
+    e.preventDefault()
+    if(tour&&!ride)drive=t>27.3?-1:1
+    free();ride=!ride
+  }
+  if(/^(Key[WASDQF]|Arrow)/.test(k))free()
+  keys.add(k)
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',()=>keys.clear())
-canvas.onpointerdown=e=>{free();canvas.setPointerCapture(e.pointerId)}
-canvas.onpointermove=e=>{
-  if(e.buttons){eye.a-=e.movementX*.18;eye.p=clamp(eye.p-e.movementY*.18,-90,89)}
+canvas.onpointerdown=e=>{
+  if(inspecting)return
+  free();canvas.setPointerCapture(e.pointerId)
 }
-function update(dt){
-  if(!frozen){
-    time+=dt
-    if(tour){
-      t=Math.min(t+dt,35.14);state=machine(t);eye=shot(t,state)
-      if(t>=35.14)free()
-    }else if(drive){
-      const y=state.level,a=state.turn
-      state.light=clamp(state.light+drive*dt*.3)
-      state.flow=clamp(state.flow+drive*dt*.7)
-      state.level=clamp(y+drive*.61*dt,0,9.12)
-      state.turn=-5-175*state.level/9.12
-      if(ride){
-        const d=(state.turn-a)*rad
-        eye.y+=state.level-y;eye.a+=state.turn-a
-        ;[eye.x,eye.z]=[eye.x*Math.cos(d)+eye.z*Math.sin(d),eye.z*Math.cos(d)-eye.x*Math.sin(d)]
-      }
-    }
+canvas.onpointermove=e=>{
+  if(canvas.hasPointerCapture(e.pointerId)&&!inspecting){
+    eye.a-=e.movementX*.18
+    eye.p=clamp(eye.p-e.movementY*.18,-90,89)
   }
-  if(tour)return
+}
+
+// Free play keeps mechanical travel continuous across the film's edits.
+// Interpolate remaining travel, so manual takeover never snaps the lift.
+function runLift(dt){
+  const y=state.level,a=state.turn,up=drive>0
+  state.light=clamp(state.light+drive*dt*.3)
+  state.flow=clamp(state.flow+drive*dt*.72)
+  state.level=clamp(y+drive*.61*dt,0,9.12)
+  const target=up?-180:0
+  state.turn+=(target-a)*clamp(.61*dt/Math.max(.06,up?9.12-y:y))
+  if(ride){
+    const d=(state.turn-a)*rad
+    eye.y+=state.level-y;eye.a+=state.turn-a
+    const {x,z}=eye
+    eye.x=x*Math.cos(d)+z*Math.sin(d)
+    eye.z=z*Math.cos(d)-x*Math.sin(d)
+  }
+}
+function navigate(dt){
   const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
   eye.a+=axis('ArrowLeft','ArrowRight')*75*dt
   eye.p=clamp(eye.p+axis('ArrowUp','ArrowDown')*75*dt,-90,89)
-  const a=eye.a*rad,step=dt*(keys.has('ShiftLeft')?6:2.6)
-  const f=step*axis('KeyW','KeyS'),s=step*axis('KeyD','KeyA')
-  eye.x+=s*Math.cos(a)-f*Math.sin(a)
-  eye.z-=f*Math.cos(a)+s*Math.sin(a)
-  eye.y+=step*axis('KeyF','KeyQ')
+  const a=eye.a*rad,step=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?5.8:2.55)
+  const f=axis('KeyW','KeyS'),s=axis('KeyD','KeyA'),rise=axis('KeyF','KeyQ')
+  const h=step/Math.max(1,Math.hypot(f,s))
+  const old={...eye}
+  eye.x+=h*(s*Math.cos(a)-f*Math.sin(a))
+  eye.z-=h*(f*Math.cos(a)+s*Math.sin(a))
+  eye.y+=step*rise
+  // A flying first-person observer, with limits on the shell and figure.
+  // Keep the eye on the correct side of the solid upper gallery.
+  const r=Math.hypot(eye.x,eye.z)
+  const inside=eye.y<9.58&&old.y<9.58
+  const far=inside?9.17:13.33
+  const near=eye.y-state.level<6.2?1.98:0
+  const bound=clamp(r,near,far)
+  if(bound!==r){
+    eye.x=bound*(r?eye.x/r:Math.sin(a));eye.z=bound*(r?eye.z/r:Math.cos(a))
+  }
+  const ceiling=12.33+8.35*Math.sqrt(1-(bound/14)**2)-.35
+  const inDeck=eye.z< -4.25&&Math.abs(eye.x)<2.36
+  const stair=clamp(Math.ceil((bound-4.33)/.445),0,7)*.30
+  const surface=state.level+.23
+  let floor=Math.max(stair+.23,surface)
+  if(bound>9.17)floor=Math.max(floor,9.65)
+  if(inDeck){
+    if(old.y<8.76&&surface<8.51)eye.y=Math.min(eye.y,8.52)
+    else floor=Math.max(floor,Math.abs(eye.x)>1.65?10.5:9.66)
+  }
+  eye.y=clamp(eye.y,floor,ceiling)
+}
+function update(dt){
+  if(!frozen){
+    time+=dt;waterTime+=dt*settings.speed
+    if(tour&&!inspecting){
+      t=Math.min(t+dt,35.14);state=machine(t);eye=shot(t,state)
+      if(t>=35.14)free()
+    }else if(drive&&!inspecting)runLift(dt)
+  }
+  if(!tour&&!inspecting&&(keys.size||drive&&!frozen))navigate(dt)
 }
 function render(){
   const {level,turn,light,flow}=state
@@ -66,7 +143,7 @@ function render(){
   lift.localToWorld(lantern.set(-.05,3.94,1))
   camera.position.set(eye.x,eye.y,eye.z)
   camera.rotation.set(eye.p*rad,eye.a*rad,0,'YXZ')
-  draw({level,light,flow,lamp:lantern,time})
+  draw({level,light:light*settings.gold,flow,lamp:lantern,time,waterTime})
 }
 let last=performance.now()
 function frame(now){
@@ -74,4 +151,5 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-window.study={seek(at){seek(at);frozen=true;render()},renderer}
+// Deterministic capture and inspection for the paired images.
+window.study={seek(at){seek(at);frozen=true;render()},renderer,snapshot}

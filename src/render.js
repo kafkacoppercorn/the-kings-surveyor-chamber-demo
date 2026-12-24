@@ -4,7 +4,7 @@ import {vertexShader,fragmentShader} from './surfaces.js'
 
 export const defaults={
   relief:1,patina:1,occlusion:1,facets:1,gold:1,pool:1,foam:1,fall:1,
-  haze:1,glare:1,mask:1,scan:1,coarse:1,bleed:1,grain:1
+  haze:1,speed:1,glare:1,mask:1,scan:1,coarse:1,bleed:1,grain:1
 }
 const display=`
 uniform sampler2D frame;
@@ -40,7 +40,7 @@ export function createRender(canvas){
   const target=new T.WebGLRenderTarget(800,450)
   const settings={...defaults}
   const uniforms={}
-  for(const [key,value] of Object.entries({...defaults,level:0,time:0,flow:0,light:0,lamp:0,stone:stone(),
+  for(const [key,value] of Object.entries({...defaults,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
     frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
