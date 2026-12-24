@@ -26,6 +26,22 @@ with browser(1280) as p:
     click('#back')
     assert state()==original and shot()==baseline
     press('b')
+    click('[data-at="13"]')
+    click('#preview')
+    p.wait_for_timeout(200)
+    assert state()['tour'] and state()['t']>13 and el('aside').is_visible()
+    t=state()['t']
+    click('#occlusion')
+    p.wait_for_timeout(200)
+    assert state()['t']>t
+    click('#preview')
+    old=state()
+    p.wait_for_timeout(200)
+    assert state()['eye']==old['eye'] and state()['time']>old['time']
+    click('#reset')
+    click('#back')
+    assert state()==original and shot()==baseline
+    press('b')
     for s in el('input[type=checkbox]').all():
         assert s.is_checked()
         s.click()

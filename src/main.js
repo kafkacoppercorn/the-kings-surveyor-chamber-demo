@@ -13,6 +13,7 @@ scene.add(walls,lift,water,curtain)
 const lantern=new T.Vector3(),keys=new Set()
 let t=0,time=0,waterTime=0,state=machine(0),eye=shot(0,state)
 let tour=true,frozen=false,drive=0,ride=false,inspecting=false,view=null,saved=null
+let preview=false
 function snapshot(){
   return {t,time,waterTime,state:{...state},eye:{...eye},drive,ride,tour,frozen,view}
 }
@@ -25,16 +26,29 @@ function seek(at){
   drive=0;tour=false;ride=false;view=at
 }
 function free(){tour=false;view=null}
+function follow(restart=false){
+  if(restart||t>=35.14)seek(0)
+  drive=0;ride=false;tour=true;frozen=false;view=null
+}
 function toggle(){
   keys.clear()
+  preview=false
   inspecting=!inspecting
   ui.show(inspecting)
   if(!inspecting)canvas.focus()
 }
 const ui=panel({
   frozen:()=>frozen,view:()=>view,saved:()=>saved!==null,
+  running:()=>preview,
+  preview(){
+    if(!preview){
+      saved??=snapshot()
+      follow()
+    }
+    preview=!preview
+  },
   pause(){frozen=!frozen},
-  jump(at){saved??=snapshot();seek(at)},
+  jump(at){saved??=snapshot();preview=false;seek(at)},
   close:toggle,
   back(){restore(saved);saved=null;toggle()},
   here(){free();saved=null;toggle()}
@@ -47,18 +61,17 @@ addEventListener('keydown',e=>{
   if(k==='KeyP'){frozen=!frozen;ui.update();return}
   if(k==='KeyR'||k==='KeyC'){
     if(inspecting)toggle()
-    if(k==='KeyR')seek(0)
-    tour=true;frozen=false;saved=null;view=null
+    follow(k==='KeyR');saved=null
     return
   }
   if(inspecting)return
   if(k==='KeyE'){
     free()
-    drive=drive?-drive:state.level>8?-1:1
+    drive=drive?-drive:(state.level>8||t>=27.69&&state.level>0)?-1:1
   }
   if(k==='Space'){
     e.preventDefault()
-    if(tour&&!ride)drive=t>27.3?-1:1
+    if(tour&&!ride)drive=t>=27.69?-1:1
     free();ride=!ride
   }
   if(/^(Key[WASDQF]|Arrow)/.test(k))free()
@@ -142,9 +155,12 @@ function navigate(dt){
 function update(dt){
   if(!frozen){
     time+=dt;waterTime+=dt*settings.speed
-    if(tour&&!inspecting){
+    if(tour&&(!inspecting||preview)){
       t=Math.min(t+dt,35.14);state=machine(t);eye=shot(t,state)
-      if(t>=35.14)free()
+      if(t>=35.14){
+        free();preview=false
+        if(inspecting)ui.update()
+      }
     }else if(drive&&!inspecting)runLift(dt)
   }
   if(!tour&&!inspecting&&(keys.size||drive&&!frozen))navigate(dt)

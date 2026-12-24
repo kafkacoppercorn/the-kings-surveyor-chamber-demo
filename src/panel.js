@@ -34,13 +34,13 @@ export function panel(controls,settings,resize){
     <header>
       <div class="top"><small>Rendering breakdown</small><button id="close" title="Close (B)">Close <kbd>B</kbd></button></div>
       <h1>The chamber</h1>
-      <div class="toolbar"><button id="freeze"></button><button id="reset">Reset look</button></div>
+      <div class="toolbar"><button id="freeze"></button><button id="preview"></button><button id="reset">Reset look</button></div>
     </header>
     <div class="scroll">
       <h2>Reference views</h2>
       <div class="shots">${Object.entries(views).map(([time,name])=>`<button data-at="${time}"><span>${time.padStart(2,'0')}s</span> ${name}</button>`).join('')}</div>
       <div class="toolbar"><button id="back" disabled>Return to play</button><button id="here">Play here</button></div>
-      <p>Return restores your position. Play here takes control of this view. Press C to follow the sequence from here.</p>
+      <p>Run sequence follows the camera with this panel open. Press C to follow with it closed. Return to play restores your saved position.</p>
       ${groups.map(([label,rows])=>`<section><h2>${label}</h2>${rows.map(([key,title,note,max])=>`
         <div class="control">
           <label><input id="${key}" type="checkbox" checked>${title}</label>
@@ -76,11 +76,14 @@ export function panel(controls,settings,resize){
   by('reset').onclick=()=>refresh.forEach(fn=>fn())
   function update(){
     by('freeze').innerHTML=(controls.frozen()?'Resume':'Freeze')+' <kbd>P</kbd>'
+    by('preview').textContent=controls.running()?'Hold view':'Run sequence'
+    by('preview').setAttribute('aria-pressed',String(controls.running()))
     by('back').disabled=!controls.saved()
     for(const b of el.querySelectorAll('[data-at]'))b.setAttribute('aria-pressed',String(+b.dataset.at===controls.view()))
   }
   for(const b of el.querySelectorAll('[data-at]'))b.onclick=()=>{controls.jump(+b.dataset.at);update()}
   by('freeze').onclick=()=>{controls.pause();update()}
+  by('preview').onclick=()=>{controls.preview();update()}
   by('close').onclick=()=>controls.close()
   by('back').onclick=()=>controls.back()
   by('here').onclick=()=>controls.here()

@@ -77,3 +77,6 @@ At 10 samples/s the blue channel behind the falling water in the source ramped u
 
 ## Hem
 At 25 the bright foam looked like a solid plinth. Reused the moving crest field to open troughs in it and narrowed the pale part. 05.3, 08, 09.1, 17, 25 and 32 retain the broken outer wave. The hem still reads as a tidier ellipse than in the source.
+
+## Motion in the panel
+Run sequence follows the edit while switches are accessible. Hold view retains water motion, Freeze stops both clocks. Extended the real-browser controls check to change Contact shade during the moving 13 s shot, hold the eye, reset, then recover the original frozen 04 pixels. Passed. C now clears old ride and motor state.
