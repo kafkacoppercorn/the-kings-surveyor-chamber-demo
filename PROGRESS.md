@@ -1,0 +1,16 @@
+# Chamber notebook
+
+## Reference pass
+35.14 s, 1920 × 1080. Reviewed full duration via timed decode at source rate and consecutive frame sheets, plus enlarged stills. RGB frame differences locate cuts at 5.22, 9.18, 16.55, 20.78 and 31.72 s. Dissolve around 27–28 s. No visible HUD, player body, input cues or explicit mechanism for triggering the cycle. No attempt to infer music or reproduce audio.
+
+|Shots (s)|Evidence and working model|Test / unknown|
+|---|---|---|
+|0, 4|Cool shadow abruptly gives way to slow gold wash, spill appears before full lantern brightness. Grid crosses silhouette.|Match ramp and screen-space dot spacing. Exact light sources unclear.|
+|8|Steps disappear into teal, split fence in front, slim spill behind. Little reflection.|Try thresholded foam and procedural mottling. Check thin bars in motion.|
+|13|Statue stays almost still as spill sweeps right to left and arches sink.|Parent eye to a rotating lift. Compare spill crossing time.|
+|17, 20|Scalloped rim turns circular. Rail opening rotates with figure.|Keep bridge fixed, intersect water with actual arches. Check overhead radii.|
+|21, 25, 27|Dolly down channel while statue turns to meet us. Dome brightens.|Fit perspective against parapets. Edit may change time or lens.|
+|31, 34|After dissolve the chamber turns under an apparently stationary figure, then eye looks down as it descends.|Reverse lift, rotate overhead camera, constrain bridge view. Check against final profile.|
+
+Research: [developer's CRT study](https://retrogameengine.com/) suggests treating the display as a separate stage. [Three geometry](https://threejs.org/manual/pages/custom-buffergeometry.html) for indexed surface construction. [GPU Gems](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) for separating water detail from large motion. None specifies the clip's actual shaders.
+Next: fit the room and camera, build a playable blockout. Three r180 vendored for offline launch.
