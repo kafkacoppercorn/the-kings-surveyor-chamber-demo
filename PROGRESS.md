@@ -53,3 +53,6 @@ Separate each edit so no frame interpolates between unrelated water levels. 09â€
 
 ## Channel lip
 Curving the lip left the parapets in place and opened up the foot of the statue in the 32 s view. Retain the curve. It leaves the top-down lip a little short. In the last view the prototype loses the lantern side of the silhouette to dark copper. The dome over Meeting has a bright distracting pinwheel. Next: test the upper lighting and contrast in the panel.
+
+## Lens and wake
+dfeac2c moved back and narrowed the lens. 6aa2866 reverted it after 31 exposed the end of the trough and the head shrank. The footage at 16.65â€“19.4 shows the same bright fragments expanding and vanishing while the hem remains agitated. Use an approximately two-second broken crest and separate thresholded wash. Reduce the dome's polar aliasing, add soft top fill for the crown.

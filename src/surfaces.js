@@ -46,8 +46,8 @@ vec3 stonework(float id,float r){
  vec3 c;
  if(vault){
    float sky=pow(sat(1.-r/15.),1.34);
-   c=mix(vec3(.136,.205,.237),vec3(.47,.67,.39),sky);
-   c+=vec3(.24,.125,.11)*sky*sat((level-1.)/8.);
+   c=mix(vec3(.136,.205,.237),vec3(.354,.542,.297),sky);
+   c+=vec3(.229,.095,.095)*sky*sat((level-1.)/8.);
    c*=1.06+stain*.31;
  }else{
    float reach=1.-smoothstep(9.3,12.4,r);
@@ -97,7 +97,11 @@ vec3 stonework(float id,float r){
    float farWall=smoothstep(5.,13.4,P.z)*smoothstep(9.4,11.,cameraPosition.y)*smoothstep(19.,25.,dist);
    c*=vec3(1.)-farWall*vec3(.73,.63,.57);
    c*=1.-.44*smoothstep(17.,29.,dist);
-   if(vault)seam=mix(seam,seam*(.72+.57*step(.5,m.a)),relief);
+   if(vault){
+     float crown=1.-smoothstep(1.1,7.,r);
+     seam=mix(seam,seam*(.72+.54*step(.5,m.a)),relief);
+     seam=mix(seam,.86+.18*(m.b-.5),crown*.7);
+   }
  }
  return c*seam;
 }
@@ -112,28 +116,36 @@ vec3 iron(float id){
 }
 vec3 ripples(float r){
  vec2 p=P.xz;
- float a=atan(p.y,p.x);
- vec4 f=texture2D(stone,p*.24+vec2(waterTime*.03,-waterTime*.044));
- float stripe=sin(a*4.+waterTime*2.7+r*3.);
- float wave=sin(a*3.-waterTime*2.2+r*4.);
- float e=r+.15*stripe+.095*wave+.19*(f.b-.5);
- float edge=smoothstep(.46,.71,f.a+(f.b-.5)*1.65);
- float m=smoothstep(0.,6.,level);
- vec3 c=mix(vec3(.06,.21,.23),vec3(.026,.079,.119),smoothstep(1.,11.,r));
- c+=pool*vec3(.08,.27,.15)*(1.-m)*(1.-smoothstep(2.,6.,r));
+ float a=atan(p.y,p.x),clock=waterTime;
+ vec4 f=texture2D(stone,p*.24+vec2(clock*.013,-clock*.029));
+ float m=smoothstep(.35,5.,level);
  float band=1.-smoothstep(1.7,4.7,abs(P.z));
- c+=pool*vec3(.019,.059,.046)*(edge-.46)*mix(1.6,1.,m);
- c+=pool*vec3(.008,.113,.111)*band*(.43+.57*m);
- c-=pool*vec3(.048,.1,.09)*smoothstep(4.,11.,r)*m;
- c+=pool*vec3(.04,.088,.121)*(1.-m);
- c+=vec3(.024,.077,.108)*smoothstep(7.,8.9,level);
- c+=vec3(.38,.178,.04)*light/(1.+sq(distance(P,lamp)*.59));
- float ring=fract((e-waterTime*.69)*.94);
- float wake=1.-smoothstep(1.67,1.96,e);
- float crest=smoothstep(.79,.92,ring)*(1.-smoothstep(1.82,3.2,e))*smoothstep(-.4,.15,stripe+wave);
- float swirl=sat(wake+crest+step(e,1.86)*step(.76,wave)*.87);
- vec3 froth=mix(vec3(.12,.77,.58),vec3(.58,.68,1.),smoothstep(.85,1.6,2.62-e+.42*wave+.7*stripe));
- return mix(c,froth,foam*swirl*(.41+.59*flow));
+ float flecks=smoothstep(.44,.67,f.a+(f.b-.5)*1.46);
+ float farBank=smoothstep(4.,11.,r);
+ vec3 c=mix(vec3(.114,.205,.226),vec3(.027,.071,.104),farBank);
+ c+=vec3(.012,.068,.064)*band;
+ c+=pool*vec3(.056,.179,.119)*(1.-m)*(1.-smoothstep(2.6,6.,r));
+ c+=pool*vec3(.044,.144,.114)*(flecks-.47)*(.41+.85*farBank+.6*(1.-m));
+ c+=pool*vec3(.021,.071,.083)*(1.-m);
+ c+=pool*vec3(.026,.09,.13)*smoothstep(7.,8.9,level)*smoothstep(2.5,6.,r);
+ c+=vec3(.191,.126,.024)*light/(1.+sq(distance(P,lamp)*.54));
+ c+=vec3(.034,.083,.05)*light*(1.-smoothstep(0.,2.8,length(p-lamp.xz*2.7)));
+ // Keep the churning inner band separate from a single expanding crest.
+ float swirl=sin(3.*a+5.8*r-clock*3.1)+.57*cos(5.*a-3.*r+clock*4.);
+ float fine=texture2D(stone,p*.71+clock*.12).b-.5;
+ float e=length(p*vec2(.91,1.))+.137*swirl+fine*.51;
+ float wake=1.-smoothstep(1.715,1.828,e);
+ wake=max(wake,step(e,2.13)*smoothstep(.41,.6,cos(r*13.+a*3.-clock*4.)+.7*swirl-.73));
+ float phase=fract((clock-7.36)/1.986);
+ float wavefront=1.38+2.06*phase+.046*sin(a*6.+clock)+.033*swirl;
+ float split=sin(5.*a+clock*.62)+.55*cos(8.*a+3.*clock);
+ float width=(.134-.074*phase)*sat(.49+split);
+ float crest=(1.-smoothstep(width,width+.026,abs(r-wavefront)))*sat(width*52.);
+ crest*=1.-smoothstep(.82,1.,phase);
+ float below=1.-smoothstep(.62,.95,normalize(cameraPosition-P).y);
+ float clear=1.-smoothstep(1.25,1.84,e);
+ vec3 froth=mix(vec3(.167,.655,.51),vec3(.596,.695,.94),sat(.37*clear+.22*swirl+below*(clear*.57+.12)));
+ return mix(c,froth,sat(foam*max(wake,crest)*(.21+.79*flow)));
 }
 vec3 cascade(float id){
  if(id==7.){
@@ -184,7 +196,13 @@ vec3 carving(float id){
    c*=.916+.144*smoothstep(5.,9.,level);
    c+=vec3(.046,.062,.015)*smoothstep(.0,.63,-L.x);
  }
- return mix(dark,c,sat(light)*(.39+.61*smoothstep(-.075,.74,view)));
+ float overhead=smoothstep(.57,.98,normalize(cameraPosition-P).y);
+ float broadside=1.-smoothstep(.2,.72,view);
+ if(id==10.||id==11.||id==15.)c+=vec3(.18,.22,.076)*sat(top)*overhead;
+ vec3 shade=mix(dark,c,sat(light)*(.38+.62*smoothstep(-.12,.7,view)));
+ shade+=vec3(.097,.107,.079)*light*broadside*sat(top+.52);
+ if(id==13.)shade=mix(dark,vec3(1.33,.81,.19),light);
+ return shade;
 }
 void main(){
  float id=floor(D.x+.5),r=length(P.xz);
