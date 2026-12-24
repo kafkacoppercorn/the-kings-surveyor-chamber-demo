@@ -24,7 +24,7 @@ vec3 stonework(float id,float r){
  bool channel=id==4.;
  // Carry the brick bond separately from the granular stone, so the
  // dark lower edge survives mipmapping when seen across the chamber.
- vec2 scale=vault?vec2(.65,.194):channel?vec2(.98,.45):vec2(.88,.365);
+ vec2 scale=vault?vec2(.91,.268):channel?vec2(.98,.45):vec2(.88,.365);
  if(vault)scale.x*=.8;
  vec2 cell=U/scale;
  vec4 m=texture2D(stone,U*.152);
@@ -44,36 +44,44 @@ vec3 stonework(float id,float r){
  float moss=smoothstep(.27,.65,weather.r+stain*.37);
  vec3 c;
  if(vault){
-   float sky=pow(sat(1.-r/15.),1.56);
-   c=mix(vec3(.104,.163,.194),vec3(.39,.55,.31),sky);
+   float sky=pow(sat(1.-r/15.),1.34);
+   c=mix(vec3(.136,.205,.237),vec3(.47,.67,.39),sky);
    c+=vec3(.24,.125,.11)*sky*sat((level-1.)/8.);
-   c*=1.08+stain*.31;
+   c*=1.15+stain*.31;
  }else{
    float reach=1.-smoothstep(9.3,12.4,r);
-   float lum=reach*(.42+.44*moss)+.22*stain;
+   float lum=reach*(.52+.37*moss)+.17*stain;
    if(id==0.){
      lum*=.56+.34*smoothstep(3.,9.,P.y);
      if(r>13.45)lum=.025+moss*.17;
-     if(r>13.45&&P.y>=9.4)lum=.19+.12*moss;
+     if(r>13.45&&P.y>=9.4)lum=.13+.22*moss;
    }
    if(P.y<2.1&&id==0.)lum*=.42;
    if(channel)lum=(.52+.22*moss+.2*stain)*(.54+.46*abs(normalize(N).y));
    if(id==1.&&P.y>9.2)lum=(.55+.28*moss)*(1.-.86*smoothstep(10.7,11.9,r));
-   c=mix(vec3(.036,.068,.134),vec3(.31,.53,.27),sat(lum));
+   c=mix(vec3(.087,.132,.206),vec3(.325,.557,.275),sat(lum));
    c+=vec3(.04,.04,.05)*(m.g-.5);
    if(id==1.||channel)c+=vec3(.024,.033,.031);
-   if(r>13.45&&P.y<9.3)c*=.65;
+   if(r>13.45&&P.y<9.3)c*=.81;
    c*=mix(1.,D.y,occlusion);
+   if(id==0.&&r>9.2&&r<12.5&&D.y<.71)c=vec3(.137,.206,.246);
+   if(id==0.&&r>13.45&&P.y>=9.4)c*=1.24;
+   if(id==1.&&P.y>9.2)c+=vec3(.022,.095,.082);
+   if(channel)c+=vec3(.017,.065,.09)+vec3(.32,.23,.06)*smoothstep(-6.5,-4.4,P.z)*step(2.,level);
+   if(channel&&P.y<9.35)c=vec3(.143,.208,.239)*(.52+.28*moss);
+   if(r<8.&&P.y<=2.1)c*=vec3(.71,.81,1.02);
    if(channel&&P.y<9.38)c*=.71;
  }
  float reach=distance(lamp,P);
- c+=vec3(.32,.08,.066)*light/(1.+sq(reach*.29));
+ c+=vec3(.48,.135,.083)*light/(1.+sq(reach*.248));
  return c*seam;
 }
 vec3 iron(float id){
+ if(D.y<.25)return vec3(.022,.025,.048);
  float m=texture2D(stone,P.xz*.08).b;
  float lampSide=1./(1.+sq(distance(P,lamp)*.56));
- return mix(vec3(.07,.105,.15),id==5.?vec3(.38,.34,.175):vec3(.17,.22,.21),m)
+ if(id==5.)lampSide*=.62;
+ return mix(vec3(.07,.105,.15),id==5.?vec3(.41,.364,.194):vec3(.15,.202,.24),m)
        +light*vec3(.48,.04,.12)*lampSide;
 }
 vec3 ripples(float r){
@@ -147,6 +155,6 @@ void main(){
  else if(id==8.)c=ripples(r);
  else c=carving(id);
  float dist=length(P-cameraPosition);
- c=mix(c,vec3(.045,.073,.12),haze*smoothstep(6.,26.,dist)*.43);
+ c=mix(c,vec3(.056,.097,.155),haze*smoothstep(8.,30.,dist)*.34);
  gl_FragColor=vec4(c,1.);
 }`

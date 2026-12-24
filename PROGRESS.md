@@ -29,3 +29,6 @@ Redrawing staggered joints in the shader instead of relying on the mip chain res
 
 ## Depth bake
 Twenty-seven local visibility maps calculated at startup carve the underside of the mantle and hair without per-frame shadow costs. Lowering the head and tapering the curls brought 04 closer. Waist point is too low, and long panels still merge. Keep the bake, revisit the cut of the robe after lighting the room.
+
+## Ten bays
+17 s shows two scallops either side of the horizontal diameter with centres about ±105 px from it at a radius near 350 px (960-wide image). Try sin(18°), hence ten bays. Better arch spacing from 34 as well. Keep. Polygonal rim at 20, arches still look shallow, bridge hidden a beat too late at 13.
