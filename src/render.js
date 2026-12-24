@@ -63,7 +63,9 @@ export function createRender(canvas){
   const uniforms={}
   for(const [key,value] of Object.entries({...defaults,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
     alternate:alternate.texture,weight:0,aperture:1,depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
-  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
+  const surface={vertexShader,fragmentShader,uniforms,side:T.DoubleSide}
+  const mat=new T.ShaderMaterial(surface)
+  const wet=new T.ShaderMaterial({...surface,transparent:true,depthWrite:false,forceSinglePass:true})
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
     vertexShader:projection,
@@ -79,7 +81,7 @@ export function createRender(canvas){
     uniforms.size.value.set(w,h)
   }
   resize();addEventListener('resize',resize)
-  return {scene,camera,mat,renderer,settings,resize,draw(args,second){
+  return {scene,camera,mat,wet,renderer,settings,resize,draw(args,second){
     for(const key in settings)uniforms[key].value=settings[key]
     for(const key in args)uniforms[key].value=args[key]
     if(second){

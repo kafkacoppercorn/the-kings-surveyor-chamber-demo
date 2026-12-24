@@ -17,7 +17,7 @@ function gateRail(b,a){
   for(const height of [2.41,2.1,1.28])bar(5.1,height,.066,.059,.97)
   for(let i=0;i<5;i++)bar(4.62+i*.24,1.8,.051,1.31,.051)
 }
-export function room(mat){
+export function room(mat,wet){
   const b=new Batch()
   // Drum and corbelled vault
   b.ring(0,14,-.3,14,13.15)
@@ -116,7 +116,8 @@ export function room(mat){
     const x=(u-.5)*1.76
     return [x,9.416,v?lip(x):-9.32,u,v]
   })
-  b.grid(18,1,6,(u,v)=>{
+  const sheet=new Batch()
+  sheet.grid(18,1,6,(u,v)=>{
     const x=(u-.5)*1.76
     return [x,9.418*v,lip(x)+.024,u,v]
   })
@@ -128,5 +129,7 @@ export function room(mat){
   rail(lift,4.05,0,94,0,.49,.95,5)
   const pool=new Batch()
   pool.ring(8,.001,0,13.95,0)
-  return [b.mesh(mat),lift.mesh(mat),pool.mesh(mat)]
+  // The spill fades up with the lantern. Keep its alpha separate from
+  // the depth-writing floor so the far masonry shows through the sheet.
+  return [b.mesh(mat),lift.mesh(mat),pool.mesh(mat),sheet.mesh(wet)]
 }

@@ -6,10 +6,10 @@ import {statue} from './statue.js'
 import {panel} from './panel.js'
 
 const canvas=document.querySelector('canvas')
-const {scene,camera,mat,renderer,draw,settings,resize}=createRender(canvas)
-const [walls,lift,water]=room(mat)
+const {scene,camera,mat,wet,renderer,draw,settings,resize}=createRender(canvas)
+const [walls,lift,water,curtain]=room(mat,wet)
 lift.add(statue(mat))
-scene.add(walls,lift,water)
+scene.add(walls,lift,water,curtain)
 const lantern=new T.Vector3(),keys=new Set()
 let t=0,time=0,waterTime=0,state=machine(0),eye=shot(0,state)
 let tour=true,frozen=false,drive=0,ride=false,inspecting=false,view=null,saved=null
@@ -150,9 +150,11 @@ function update(dt){
   if(!tour&&!inspecting&&(keys.size||drive&&!frozen))navigate(dt)
 }
 function render(){
-  const other=tour?dissolve(t):null
-  if(other)renderView(other.state,other.eye,true,0)
-  renderView(state,eye,false,other?.weight||0)
+  const mix=tour&&dissolve(t)
+  if(mix){
+    renderView(mix.to.state,mix.to.eye,true,0)
+    renderView(mix.from.state,mix.from.eye,false,mix.weight)
+  }else renderView(state,eye,false,0)
 }
 function renderView({level,turn,light,flow},pose,second,weight){
   lift.rotation.y=turn*rad;lift.position.y=water.position.y=level

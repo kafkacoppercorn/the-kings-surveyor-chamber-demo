@@ -28,15 +28,15 @@ export function machine(t){
     // another 47 degrees towards the channel before the 20 s view.
     turn=at(16.55,-106,20.78,-172)
   }else if(t<27.69){
-    level=at(20.78,5.6,23,7.53,25,8.8,27.69,9.18)
-    turn=at(20.78,-98,22.5,-129,25,-164,27.69,-180)
+    return approach(t).state
   }else if(t<31.72){
     return ebb(t).state
   }else{
     level=at(31.72,7.24,33,6.19,35.14,3.85)
     turn=at(31.72,-136,33,-115,35.14,-76)
   }
-  return {level,turn,light:at(0,0,.55,0,4,1),flow:at(0,0,1.6,0,2.4,1)}
+  const light=at(0,0,.55,0,4,1)
+  return {level,turn,light,flow:light}
 }
 const pose=(d,y,p,a)=>({x:d*Math.sin(a*rad),z:d*Math.cos(a*rad),y,p,a})
 export function shot(t,{level,turn}){
@@ -44,20 +44,24 @@ export function shot(t,{level,turn}){
   if(t<9.18)return pose(7.25-.125*(t-5.22),5.78,-19.7,35-.8*(t-5.22))
   if(t<16.55)return pose(4.5,level+1.73,26.4,turn+45)
   if(t<20.78)return pose(0,level+11.43,-90,0)
-  if(t<27.69)return pose(12.56-.98*(t-20.78),11.05,track(t,20.78,-6.5,23,3,25,11,27.69,20),180)
+  if(t<27.69)return approach(t).eye
   if(t<31.72)return ebb(t).eye
   return pose(7.53,11.05,track(t,31.72,-.3,33,-10,35.14,-24),180)
+}
+function approach(t){
+  const level=track(t,20.78,5.6,23,7.53,25,8.8,27.69,9.12)
+  const turn=track(t,20.78,-98,22.5,-129,25,-164,27.69,-180)
+  const pitch=track(t,20.78,-6.5,23,3,25,11,27.69,20,28.24,21)
+  return {state:{level,turn,light:1,flow:1},eye:pose(12.56-.98*(t-20.78),11.05,pitch,180)}
 }
 function ebb(t){
   const level=track(t,27.14,8.22,29,6.87,31.72,5.18)
   const a=track(t,27.14,19,29,53,31.72,98)
   return {state:{level,turn:a-180,light:1,flow:1},eye:pose(0,level+11.45,-90,a)}
 }
-// During the single dissolve, render both live viewpoints. Whichever has
-// more weight is also the pose the player keeps when taking over.
+// Keep both cameras moving throughout the dissolve. The player inherits
+// the dominant view at takeover, independently of the compositing order.
 export function dissolve(t){
   if(t<=27.14||t>=28.24)return null
-  const w=(t-27.14)/1.1
-  if(t<27.69)return {...ebb(t),weight:w}
-  return {state:machine(27.68),eye:pose(6.11,11.05,20,180),weight:1-w}
+  return {from:approach(t),to:ebb(t),weight:(t-27.14)/1.1}
 }

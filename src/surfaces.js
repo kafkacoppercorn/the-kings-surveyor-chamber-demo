@@ -181,7 +181,7 @@ vec3 cascade(float id){
  float x=uv.x+.021*sin(h*1.6+uv.x*9.)+.033*trail;
  float streak=texture2D(stone,vec2(x,h*.044)).b;
  float stream=trail*.55+streak*.6;
- if(stream<.32+(1.-flow*fall)*.54)discard;
+ if(stream<.32)discard;
  vec3 c=mix(vec3(.069,.2,.24),vec3(.22,.511,.44),smoothstep(.44,.62,stream));
  return mix(c,vec3(.54,.65,.82),smoothstep(.63,.75,stream));
 }
@@ -198,7 +198,7 @@ vec3 carving(float id){
  if(id==15.)oc*=1.08;
  float cold=sat(.21+.74*top+.19*n.z);
  cold=mix(cold,floor(cold*3.+.5)/3.,.74*facets);
- vec3 dark=mix(vec3(.033,.063,.133),vec3(.407,.633,.5),cold)*oc;
+ vec3 dark=mix(vec3(.017,.041,.087),vec3(.329,.557,.473),cold)*oc;
  float f=(.18+.32*top+.25*d+.484/(1.+m*m*.73))*oc;
  // A trace of cool fill reaches the planes that turn away from the lamp.
  float rim=max(.0,dot(n,normalize(vec3(-.84,.23,-.46))));
@@ -237,7 +237,7 @@ vec3 carving(float id){
  shade+=vec3(.132,.156,.101)*light*broadside*sat(top+.39);
  shade+=vec3(.041,.045,.02)*light*sat(top);
  if(id==11.||id==15.)shade+=vec3(.063,.107,.041)*broadside*light;
- if(id==13.)shade=mix(dark,vec3(1.33,.81,.19),light);
+ if(id==13.)shade=mix(vec3(.017,.024,.036),vec3(1.23,.788,.19),pow(light,1.43));
  if(id==9.)shade+=vec3(.034,-.039,.016)*smoothstep(.19,.62,abs(n.x))*light;
  if(id==9.)shade+=vec3(.02,.104,.052)*sat(-n.x)*light*(1.-overhead);
  if(id==9.)shade+=vec3(-.046,.061,.039)*light*(1.-overhead)*smoothstep(.19,.62,-L.x);
@@ -255,5 +255,5 @@ void main(){
  else c=carving(id);
  float dist=length(P-cameraPosition);
  c=mix(c,vec3(.056,.097,.155),haze*smoothstep(8.,30.,dist)*.34);
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c,id==6.?flow*fall:1.);
 }`
