@@ -1,5 +1,6 @@
 import {Vector3} from '../vendor/three.module.min.js'
 import {Batch,tau} from './mesh.js'
+import {carveShadows} from './shadows.js'
 const {cos,sin,PI,abs,pow,max,min}=Math
 const robe=9,skin=10,locks=11,bronze=12,glass=13,cut=14,trim=15
 
@@ -38,7 +39,7 @@ export function statue(mat){
   }
   // Weighted skirt. A few deep hanging ridges shadow the shallow pleats.
   const pleat=(a,v)=>pow((1+cos(12*a+sin(5*a+.6)+.58*v+sin(a*3+v)))*.5,2)
-  profile(robe,[[-.23,1,.9,.03,-.05,.64],[.08,1.02,.92],[.7,.96,.85],[1.5,.87,.76],[2.28,.75,.66],[2.91,.65,.56],[3.3,.51,.4]],
+  profile(robe,[[-.23,.99,.9,.03,-.05,.64],[.08,1.02,.92],[.7,.96,.85],[1.5,.87,.76],[2.28,.665,.61],[2.91,.555,.46],[3.3,.51,.4]],
     (a,v)=>[0,(pleat(a,v)-.3)*(.17-.08*v),.64+.42*pleat(a,v)+.07*sin(5*a)],112)
   // Overlapping asymmetric skirt panels. Compressed strips at the hem
   // form the shaded returns, and keep the edges readable from below.
@@ -46,15 +47,15 @@ export function statue(mat){
     b.grid(18,6,robe,(u,v,i,j)=>{
       const q=[0,.03,.08,.28,.6,.87,1][j]
       const a=a0+(a1-a0)*u+.17*(1-q)*sin(2*a0)
-      const y=2.98-(1-q)*(fall+slant*(u-.5)+.1*cos(u*PI))
+      const y=2.78-.24*cos(a*3)-(1-q)*(fall+slant*(u-.5)+.1*cos(u*PI))
       const groove=sin(10*a+q+.4)
-      const r=1.08-y*.119+.044*groove+.023*cos(a*17)+[ -.09,0,.03,.03,.05,.04,0 ][j]
+      const r=1.14-y*.152+.044*groove+.023*cos(a*17)+[ -.09,0,.03,.03,.05,.04,0 ][j]
       return [r*sin(a),y,r*.9*cos(a),u,v,[.36,.55,.88,1,1,.86,.64][j]*(.92+.1*groove)]
     })
   }
   // Fitted bodice, a scalloped waist and high collar.
-  profile(robe,[[2.86,.68,.59,0,0,.45],[2.89,.74,.62],[3.04,.73,.61],[3.4,.51,.415],[3.64,.52,.45],[3.93,.62,.56,0,.04],[4.18,.67,.59,0,.04],[4.46,.72,.44],[4.58,.65,.36],[4.77,.25,.24],[4.79,.16,.17]],
-    (a,v,j)=>[j<3?-.17*cos(a*3)-.12*max(0,cos(a)):0,.014*sin(8*a+v*2),1])
+  profile(robe,[[2.78,.61,.535,0,0,.45],[2.819,.752,.66],[3.01,.727,.637],[3.4,.51,.415],[3.64,.52,.45],[3.93,.62,.56,0,.04],[4.18,.67,.59,0,.04],[4.46,.72,.44],[4.58,.65,.36],[4.77,.25,.24],[4.79,.16,.17]],
+    (a,v,j)=>[j<3?-.205*cos(a*3)-.07*max(0,cos(a)):0,.014*sin(8*a+v*2),1])
   profile(skin,[[4.53,.28,.26],[4.83,.21,.205],[5.16,.237,.24,0,.02,.69]])
   // Mantle with a shaded underside, lifted over the bent right elbow.
   profile(robe,[[3.88,.84,.59,0,0,.4],[3.91,.99,.67],[3.98,1.01,.68],[4.25,.95,.58],[4.49,.84,.48],[4.57,.69,.42],[4.72,.35,.29],[4.8,.22,.21]],
@@ -71,14 +72,14 @@ export function statue(mat){
   for(const side of [-1,1]){
     b.grid(36,7,robe,(u,v,i,j)=>{
       const a=u*tau,fold=cos(5*a+v)
-      const bottom=side<0?1.39+.65*sin(a)+.22*cos(a):1.66+.46*cos(a)
+      const bottom=side<0?1.59+.47*sin(a)+.22*cos(a):1.66+.46*cos(a)
       const q=[0,.025,.08,.25,.5,.75,.95,1][j]
       const x=side<0?-.92+.2*q:.82+.28*q
-      const size=(j===0?.73:1)*(.35-q*.106+.037*fold)
-      return [x+sin(a)*size,bottom*(1-q)+(side<0?3.77:3.26)*q,.24+cos(a)*size*1.35+.18*q,u,v,(j===0?.38:.93)+.12*fold]
+      const size=(j===0?.73:1)*(.306-q*.085+.037*fold)
+      return [x+sin(a)*size,bottom*(1-q)+(side<0?3.67:3.26)*q,.24+cos(a)*size*1.35+.18*q,u,v,(j===0?.38:.93)+.12*fold]
     })
   }
-  stroke(robe,[[-.86,3.53,.19,.26],[-.81,3.6,.48,.28],[-.6,3.62,.76,.251],[-.39,3.62,.88,.205]])
+  stroke(robe,[[-.86,3.53,.19,.26],[-.81,3.58,.48,.234],[-.6,3.59,.76,.216],[-.39,3.62,.88,.205]])
   stroke(trim,[[-.48,3.62,.85,.233],[-.39,3.63,.88,.226],[-.36,3.63,.89,.16]])
   // Open hand and individually carved fingers.
   stroke(skin,[[1.15,3.11,.48,.135],[1.34,2.86,.68,.117],[1.45,2.74,.81,.149,.081],[1.56,2.66,.89,.139,.058],[1.6,2.65,.91,.057]])
@@ -102,8 +103,23 @@ export function statue(mat){
     b.box(bronze,-.05+.162*sin(a),3.94,1+.162*cos(a),.038,.34,.044,a)
   }
   stroke(bronze,Array.from({length:11},(_,i)=>[-.05+.155*cos(i*PI/10),4.12+.242*sin(i*PI/10),1,.018]),1,6)
+  const first=b.pos.length
   head(profile,stroke,oval)
-  return b.mesh(mat)
+  // Bow the head about the neck. The ends of the curls stay on the cape.
+  for(let i=first;i<b.pos.length;i+=3){
+    const y=b.pos[i+1]-5.28,z=b.pos[i+2],a=.31*max(0,min(1,(y+1.02)*1.6))
+    b.pos[i]*=.9
+    b.pos[i+1]=5.28+cos(a)*y-sin(a)*z
+    b.pos[i+2]=.04+sin(a)*y+cos(a)*z
+  }
+  for(let i=0;i<b.pos.length;i+=3){
+    const x=b.pos[i],y=b.pos[i+1]
+    if(x>1.18)b.pos[i]=1.18+.76*(x-1.18)
+    if(y<3.6&&y>2.42&&x>1.18)b.pos[i+2]*=.93
+  }
+  const mesh=b.mesh(mat)
+  carveShadows(mesh.geometry)
+  return mesh
 }
 
 function head(profile,stroke,oval){
@@ -119,9 +135,9 @@ function head(profile,stroke,oval){
     for(let i=0;i<5;i++){
       const path=[]
       for(let j=0;j<=16;j++){
-        const v=j/16,t=i*.5,r=.065+.05*sin(PI*v)
-        path.push([s*(.22+.25*sin(PI*v)+.072*sin(12*v+t)+.14*v),
-          5.79-v*(1.46-.18*sin(i*2)),.24-i*.159-.19*sin(PI*v)+.38*v*v+.07*sin(15*v+i),j===16?.018:r])
+        const v=j/16,t=i*1.3,r=.042+.039*sin(PI*v)
+        path.push([s*(.215+.188*sin(PI*v)+.048*sin(17*v+t)+.242*v),
+          5.79-v*(1.38-.24*sin(i*2)),.24-i*.113-.19*sin(PI*v)+.325*v*v+.07*sin(15*v+i),j===16?.018:r])
       }
       stroke(locks,path,.84+.06*i,8)
     }

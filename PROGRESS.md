@@ -26,3 +26,6 @@ The source frame at 4 s has clear frequency peaks at 6 screen pixels horizontall
 
 ## Separation pass
 Redrawing staggered joints in the shader instead of relying on the mip chain restored the channel courses in 21. Tighter glare restores fingers. Retain. Arcade still too dark and olive. The lip now ends too close to the eye in 21, face points up, skirt has little relief.
+
+## Depth bake
+Twenty-seven local visibility maps calculated at startup carve the underside of the mantle and hair without per-frame shadow costs. Lowering the head and tapering the curls brought 04 closer. Waist point is too low, and long panels still merge. Keep the bake, revisit the cut of the robe after lighting the room.
