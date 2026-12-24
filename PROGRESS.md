@@ -80,3 +80,6 @@ At 25 the bright foam looked like a solid plinth. Reused the moving crest field 
 
 ## Motion in the panel
 Run sequence follows the edit while switches are accessible. Hold view retains water motion, Freeze stops both clocks. Extended the real-browser controls check to change Contact shade during the moving 13 s shot, hold the eye, reset, then recover the original frozen 04 pixels. Passed. C now clears old ride and motor state.
+
+## Collision checks away from the tour
+tools/travel.py found 1.984, 1.168 and 0.850 unit jumps in a 50 ms step above the crown, under the channel and crossing a parapet. Added crown clearance, a lateral escape under the rising deck and a slope on the rail. Same inputs now peak at 0.128, 0.160 and 0.196. Tested the guide post too, originally within 0.076 units of the eye. Use the actual lintel dimensions for clearance. Next: package the offline page, film the finished run and measure the browser.

@@ -7,7 +7,7 @@ import {panel} from './panel.js'
 
 const canvas=document.querySelector('canvas')
 const {scene,camera,mat,wet,renderer,draw,settings,resize}=createRender(canvas)
-const [walls,lift,water,curtain]=room(mat,wet)
+const {walls,lift,water,curtain,obstacles}=room(mat,wet)
 lift.add(statue(mat))
 scene.add(walls,lift,water,curtain)
 const lantern=new T.Vector3(),keys=new Set()
@@ -114,19 +114,33 @@ function navigate(dt){
   const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
   eye.a+=axis('ArrowLeft','ArrowRight')*75*dt
   eye.p=clamp(eye.p+axis('ArrowUp','ArrowDown')*75*dt,-90,89)
-  const a=eye.a*rad,step=dt*(keys.has('ShiftLeft')||keys.has('ShiftRight')?5.8:2.55)
+  const a=eye.a*rad,speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?5.8:2.55
+  const step=dt*speed
   const f=axis('KeyW','KeyS'),s=axis('KeyD','KeyA'),rise=axis('KeyF','KeyQ')
   const h=step/Math.max(1,Math.hypot(f,s))
   const old={...eye}
   eye.x+=h*(s*Math.cos(a)-f*Math.sin(a))
   eye.z-=h*(f*Math.cos(a)+s*Math.sin(a))
   eye.y+=step*rise
+  const surface=state.level+.23
+  // Under the channel, the last bit of air eventually disappears.
+  // Slide out past the nearer side before the rising pool meets it.
+  if(old.y<8.76&&eye.z< -4.1){
+    const side=2.46*clamp((surface-6.5)/1.2)
+    if(Math.abs(eye.x)<side){
+      if(old.z>=-4.1)eye.z=-4.1
+      else {
+        eye.x=old.x<0?-side:side
+        eye.z=Math.max(eye.z,-Math.sqrt(9.17**2-side**2))
+      }
+    }
+  }
   // A flying first-person observer, with limits on the shell and figure.
   // Keep the eye on the correct side of the solid upper gallery.
   const r=Math.hypot(eye.x,eye.z)
   const inside=eye.y<9.58&&old.y<9.58
   const far=inside?9.17:13.33
-  const near=eye.y-state.level<6.2?1.98:0
+  const near=old.y-state.level<6.2?1.98:0
   const bound=clamp(r,near,far)
   if(bound!==r){
     eye.x=bound*(r?eye.x/r:Math.sin(a));eye.z=bound*(r?eye.z/r:Math.cos(a))
@@ -134,8 +148,10 @@ function navigate(dt){
   const ceiling=13.15+7.53*Math.sqrt(1-(bound/14)**2)-.35
   const inDeck=eye.z< -4.19&&bound>=4.69&&Math.abs(eye.x)<2.36
   const stair=clamp(Math.ceil((bound-4.33)/.445),0,7)*.30
-  const surface=state.level+.23
   let floor=Math.max(stair+.23,surface)
+  // Stop a straight descent above the crown. The radial guard only
+  // applies once the observer has already passed outside its silhouette.
+  if(bound<1.98)floor=state.level+6.38
   // Rise smoothly enough to cross the thin rail without a bar filling
   // the lens. Avoid snapping the observer to the deck while underneath.
   function clearance(radius,height){
@@ -143,14 +159,38 @@ function navigate(dt){
     floor=Math.max(floor,height*u+(1-u)*floor)
   }
   clearance(4.05,state.level+1.42)
-  clearance(5.72,2.88)
+  clearance(5.58,2.88)
   clearance(7.45,3.8)
   if(bound>9.17)floor=Math.max(floor,9.65)
-  if(inDeck){
-    if(old.y<8.76&&surface<8.51)eye.y=Math.min(eye.y,8.52)
-    else floor=Math.max(floor,Math.abs(eye.x)>1.65?10.5:9.66)
+  if(inDeck&&old.y<8.76)eye.y=Math.min(eye.y,8.52)
+  if(old.y>=8.76){
+    const x=Math.abs(eye.x)
+    const wall=clamp((.98-Math.abs(x-2))/.72)*clamp((3.3-Math.abs(eye.z+6.75))/.81)
+    if(inDeck)floor=Math.max(floor,9.66)
+    if(wall)floor=Math.max(floor,9.66+.84*wall)
+    // At a steep edge, clear its top before moving forward.
+    const limit=old.y+Math.max(3.2,speed)*dt
+    if(floor>limit&&floor>surface+.01){
+      eye.x=old.x;eye.z=old.z
+      eye.y=limit
+      return
+    }
   }
   eye.y=clamp(eye.y,floor,ceiling)
+  // Slide along the posts and lintels in their local box coordinates.
+  for(const b of obstacles){
+    const dx=eye.x-b.x,dz=eye.z-b.z
+    const u=b.c*dx-b.s*dz,v=eye.y-b.y,t=b.s*dx+b.c*dz
+    const du=b.u-Math.abs(u),dv=b.v-Math.abs(v),depth=b.t-Math.abs(t)
+    if(Math.min(du,dv,depth)<=0)continue
+    const side=v<0?-1:1
+    if(dv<=Math.min(du,depth)&&eye.y+side*dv>=floor)eye.y+=side*dv
+    else if(du<=depth){
+      eye.x+=b.c*(u<0?-du:du);eye.z-=b.s*(u<0?-du:du)
+    }else{
+      eye.x+=b.s*(t<0?-depth:depth);eye.z+=b.c*(t<0?-depth:depth)
+    }
+  }
 }
 function update(dt){
   if(!frozen){

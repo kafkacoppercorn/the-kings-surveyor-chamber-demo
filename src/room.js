@@ -19,6 +19,11 @@ function gateRail(b,a){
 }
 export function room(mat,wet){
   const b=new Batch()
+  const obstacles=[]
+  function solid(kind,x,y,z,w,h,d,a=0){
+    b.box(kind,x,y,z,w,h,d,a)
+    obstacles.push({x,y,z,s:sin(a),c:cos(a),u:w/2+.16,v:h/2+.16,t:d/2+.16})
+  }
   // Drum and corbelled vault
   b.ring(0,14,-.3,14,13.15)
   b.ring(1,7.44,2.1,14,2.1)
@@ -83,12 +88,12 @@ export function room(mat,wet){
   for(const a of [-.37,.19,1.35])gateRail(b,a)
   // Freestanding lintel and guide post visible from the stairs.
   for(const gate of [-1.67,1.67]){
-  for(const sign of [-1,1]){
-    const x=sign*.59
-    b.box(0,8.1*sin(gate)+x*cos(gate),3.29,8.1*cos(gate)-x*sin(gate),.32,2.38,.54,gate)
-  }
-  b.box(1,8.1*sin(gate),4.45,8.1*cos(gate),1.81,.32,.6,gate)
-  b.box(3,8.1*sin(gate),5.46,8.1*cos(gate),.09,2.2,.09,gate)
+    for(const sign of [-1,1]){
+      const x=sign*.59
+      solid(0,8.1*sin(gate)+x*cos(gate),3.29,8.1*cos(gate)-x*sin(gate),.32,2.38,.54,gate)
+    }
+    solid(1,8.1*sin(gate),4.45,8.1*cos(gate),1.81,.32,.6,gate)
+    solid(3,8.1*sin(gate),5.46,8.1*cos(gate),.09,2.2,.09,gate)
   }
   // Shallow, dark arched opening above the opposite walk.
   b.grid(14,1,3,(u,v)=>[.64+.86*cos(PI*u),9.38+v*(.14+.85*sin(PI*u)),13.88,u,v,.12])
@@ -123,7 +128,7 @@ export function room(mat,wet){
   })
   for(let i=0;i<2;i++){
     const sign=i===0?1:-1
-    b.box(1,sign*3.03,9.62,-10.65,.43,.44,2.43)
+    solid(1,sign*3.03,9.62,-10.65,.43,.44,2.43)
   }
   const lift=new Batch()
   rail(lift,4.05,0,94,0,.49,.95,5)
@@ -131,5 +136,5 @@ export function room(mat,wet){
   pool.ring(8,.001,0,13.95,0)
   // The spill fades up with the lantern. Keep its alpha separate from
   // the depth-writing floor so the far masonry shows through the sheet.
-  return [b.mesh(mat),lift.mesh(mat),pool.mesh(mat),sheet.mesh(wet)]
+  return {walls:b.mesh(mat),lift:lift.mesh(mat),water:pool.mesh(mat),curtain:sheet.mesh(wet),obstacles}
 }
