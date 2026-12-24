@@ -3,8 +3,18 @@
 <meta charset="utf-8">
 <title>The King's Surveyor · The chamber</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<noscript>Enable JavaScript in a desktop browser to explore the chamber.</noscript>
 <canvas tabindex="0" aria-label="The chamber. WASD to move, drag to look. Press B for the rendering breakdown."></canvas>
 <aside hidden></aside>
-<script type="module" src="src/main.js"></script>
+<script type="module">
+if(location.protocol==='file:') location.replace('Play.html'+location.hash)
+else try {
+  await import('./src/main.js')
+} catch (error) {
+  document.body.textContent='The chamber could not start. Open Play.html in a desktop browser with WebGL 2 and graphics acceleration enabled.'
+  console.error(error)
+}
+</script>
 </html>

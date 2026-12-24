@@ -83,3 +83,6 @@ Run sequence follows the edit while switches are accessible. Hold view retains w
 
 ## Collision checks away from the tour
 tools/travel.py found 1.984, 1.168 and 0.850 unit jumps in a 50 ms step above the crown, under the channel and crossing a parapet. Added crown clearance, a lateral escape under the rising deck and a slope on the rail. Same inputs now peak at 0.128, 0.160 and 0.196. Tested the guide post too, originally within 0.076 units of the eye. Use the actual lintel dimensions for clearance. Next: package the offline page, film the finished run and measure the browser.
+
+## Offline entry
+Play.html embeds the source modules, CSS and Three.js license. A #shot=13 link opens the frozen Ascent. Rebuilt with tools/pack.py, disconnected the browser and matched all 11 captures byte-for-byte against the HTTP build. Disk index redirect, default motion and B passed.

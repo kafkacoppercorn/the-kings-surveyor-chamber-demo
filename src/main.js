@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
-import {machine,shot,dissolve,rad,clamp} from './motion.js'
+import {machine,shot,dissolve,rad,clamp,views} from './motion.js'
 import {createRender} from './render.js'
 import {room} from './room.js'
 import {statue} from './statue.js'
@@ -219,6 +219,10 @@ function renderView({level,turn,light,flow},pose,second,weight){
   camera.rotation.set(pose.p*rad,pose.a*rad,0,'YXZ')
   draw({level,light:light*settings.gold,flow,lamp:lantern,time,waterTime,weight},second)
 }
+// A gallery link starts on the exact frozen comparison frame.
+const requested=new URLSearchParams(location.hash.slice(1)).get('shot')
+if(Object.hasOwn(views,requested)){seek(+requested);frozen=true}
+
 let last=performance.now()
 function frame(now){
   update(clamp((now-last)/1000,0,.1));render();last=now

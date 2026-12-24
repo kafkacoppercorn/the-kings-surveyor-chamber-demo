@@ -18,16 +18,21 @@ def browser(width=960):
     with ThreadingHTTPServer(('127.0.0.1',0),Local) as server,sync_playwright() as p:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         backend=os.getenv('ANGLE','metal' if sys.platform=='darwin' else 'swiftshader')
-        b=p.chromium.launch(timeout=15000,args=['--enable-gpu','--use-angle='+backend,'--disable-background-timer-throttling'])
+        b=p.chromium.launch(channel=os.getenv('TEST_CHANNEL'),timeout=15000,args=['--enable-gpu','--use-angle='+backend,'--disable-background-timer-throttling'])
         page=b.new_page(viewport={'width':width,'height':width*9//16})
-        page.on('console',lambda msg:print(msg.text[:2400]) if msg.type in ['error','warning'] and 'ReadPixels' not in msg.text else None)
-        page.on('pageerror',lambda e: print(e))
-        page.goto('http://127.0.0.1:%s'%server.server_port)
+        errors=[]
+        def log(msg):
+            if msg.type=='error':errors.append(msg.text[:1000])
+            if msg.type in ['error','warning'] and 'ReadPixels' not in msg.text:print(msg.text[:1000])
+        page.on('console',log)
+        page.on('pageerror',lambda e:errors.append(str(e)[:1000]))
+        page.goto(Path('Play.html').resolve().as_uri() if os.getenv('PACKED') else 'http://127.0.0.1:%s'%server.server_port)
         page.wait_for_function('window.study!==undefined',timeout=7000)
         print(b.version,page.evaluate('''()=>{let g=study.renderer.getContext();return g.getParameter(g.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL)}'''),flush=True)
         yield page
         b.close()
         server.shutdown()
+        assert not errors,errors
 
 def pairs(dst,times):
     sheet=Image.new('RGB',(960,270*len(times)))
