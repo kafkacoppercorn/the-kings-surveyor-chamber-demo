@@ -1,4 +1,4 @@
-# The King’s Surveyor · The chamber
+# The King’s Surveyor · The Chamber
 
 **Open [Play.html](Play.html) in a desktop browser. Press B for the rendering breakdown.** The single file includes Three.js and all of the game code. It works offline with JavaScript and WebGL 2 enabled. No installation or server is needed to play.
 
