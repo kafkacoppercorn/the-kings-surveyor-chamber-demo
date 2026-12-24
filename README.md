@@ -67,7 +67,9 @@ For best results enable browser graphics acceleration and use a 16-by-9 window. 
 
 ## Scope and credits
 
-This is an independent visual study of the supplied chamber footage from [Analog Dream Dev’s *The King’s Surveyor*](https://store.steampowered.com/app/5292610/The_Kings_Surveyor/). The original footage and reference imagery belong to their respective owners. The local source video stays in the ignored `references/` folder. Only the comparison materials use frames from it. The game constructs the room and sculpture at runtime.
+This is an independent visual study of the chamber in [*The King’s Surveyor*](https://store.steampowered.com/app/5292610/The_Kings_Surveyor/). The reference video comes from [Analog Dream Dev’s post on X](https://x.com/AnalogDreamDev/status/2135936225450316056).
+
+The original footage and reference imagery belong to their respective owners. The local source video stays in the ignored `references/` folder. Only the comparison materials use frames from it. The game constructs the room and sculpture at runtime.
 
 The clip does not show how the mechanism is activated. Direct lift control, riding and free flight are tools for exploring the reconstruction. The prototype covers this room and is silent. Both recordings are silent too. The keyboard recording uses browser key events and a fixed animation clock. See the [assessment](FIDELITY.md) for what was measured live.
 
