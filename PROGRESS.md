@@ -68,3 +68,6 @@ Advancing the rising shot about 33 degrees puts both rail and fingertips in posi
 
 ## Foreground rails and individual controls
 The 5.3 and 9.1 frames show short returns at the ends of the stair fences. Added them at estimated radial distances, reduced tread bounce and compared the lamp at 0.70 and 1.00 in Stair. The controls suggested keeping a bright source and cooling the stone seen from above. tools/effects.py exercised 15 pixel changes and exact restorations, plus independent pause of the water clock. Recheck after the last changes.
+
+## Wall light
+Profile showed identical left and right channel walls and a low vault line. Keep the two parapets in different light, raise the spring of the vault from 12.33 to 13.15 and warm the stone beside the low lintels. A taller 13.63 trial exposed too much wall from the bottom. Rechecked 00, 04, 08, 13, 21, 25, 27 and 34. At 21 the visible side openings are still smaller. No further change to the arch layout without a better constraint.

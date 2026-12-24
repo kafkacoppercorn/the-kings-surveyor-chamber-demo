@@ -20,14 +20,14 @@ function gateRail(b,a){
 export function room(mat){
   const b=new Batch()
   // Drum and corbelled vault
-  b.ring(0,14,-.3,14,12.33)
+  b.ring(0,14,-.3,14,13.15)
   b.ring(1,7.44,2.1,14,2.1)
   b.ring(1,9.68,9.398,11.59,9.398,0,tau,200)
   for(let j=0;j<32;j++){
     const t=j*PI/64,u=(j+1)*PI/64
     b.grid(180,1,2,(x,v)=>{
       const a=x*tau,e=v?u:t,r=14*cos(e)
-      return [r*sin(a),12.33+8.35*sin(e),r*cos(a),a*14,e*9]
+      return [r*sin(a),13.15+7.53*sin(e),r*cos(a),a*14,e*9]
     })
   }
   // Arcade. Each bay has a through opening with a curved soffit.
@@ -91,7 +91,7 @@ export function room(mat){
   b.box(3,8.1*sin(gate),5.46,8.1*cos(gate),.09,2.2,.09,gate)
   }
   // Shallow, dark arched opening above the opposite walk.
-  b.grid(14,1,3,(u,v)=>[.86*cos(PI*u),9.38+v*(.14+.85*sin(PI*u)),13.95,u,v,.12])
+  b.grid(14,1,3,(u,v)=>[.64+.86*cos(PI*u),9.38+v*(.14+.85*sin(PI*u)),13.88,u,v,.12])
   // Cut the front of the channel to a radius, leaving the two side
   // walls projecting slightly farther than the falling sheet.
   const lip=x=>-Math.sqrt(4.92**2-x*x)

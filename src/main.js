@@ -118,7 +118,7 @@ function navigate(dt){
   if(bound!==r){
     eye.x=bound*(r?eye.x/r:Math.sin(a));eye.z=bound*(r?eye.z/r:Math.cos(a))
   }
-  const ceiling=12.33+8.35*Math.sqrt(1-(bound/14)**2)-.35
+  const ceiling=13.15+7.53*Math.sqrt(1-(bound/14)**2)-.35
   const inDeck=eye.z< -4.19&&bound>=4.69&&Math.abs(eye.x)<2.36
   const stair=clamp(Math.ceil((bound-4.33)/.445),0,7)*.30
   const surface=state.level+.23

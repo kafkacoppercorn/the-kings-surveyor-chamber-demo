@@ -28,7 +28,8 @@ vec3 stonework(float id,float r){
  if(vault)scale.x*=.93;
  vec2 cell=U/scale;
  vec4 m=texture2D(stone,U*.152);
- vec2 weather=texture2D(stone,(P.xz+P.yy)/23.).gb;
+ vec2 wallUV=(id==0.&&r>13.45)?U:vec2(P.x+P.y,P.z);
+ vec2 weather=texture2D(stone,wallUV/21.).gb;
  cell+=vec2(m.b-.5,m.a-.5)*vec2(.16,.095);
  cell.x+=.5*mod(floor(cell.y),2.);
  vec2 edge=min(fract(cell),1.-fract(cell));
@@ -46,9 +47,9 @@ vec3 stonework(float id,float r){
  vec3 c;
  if(vault){
    float sky=pow(sat(1.-r/15.),1.34);
-   c=mix(vec3(.136,.205,.237),vec3(.354,.542,.297),sky);
-   c+=vec3(.229,.095,.095)*sky*sat((level-1.)/8.);
-   c*=1.06+stain*.31;
+   c=mix(vec3(.141,.221,.265),vec3(.303,.558,.311),sky);
+   c+=vec3(.18,.116,.093)*sky*sat((level-1.)/8.);
+   c*=1.07+stain*.29;
  }else{
    float reach=1.-smoothstep(9.3,12.4,r);
    float lum=reach*(.52+.37*moss)+.17*stain;
@@ -76,15 +77,33 @@ vec3 stonework(float id,float r){
    if(P.y>8.85&&P.y<9.21&&r>9.4)c*=1.24;
    if(id==0.&&r>13.45&&P.y>=9.31)c*=1.24;
    if(id==1.&&P.y>9.2)c+=vec3(.01,.058,.061);
-   if(channel)c+=vec3(.023,.078,.091)+vec3(.22,.038,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
+   if(channel)c+=vec3(.016,.099,.085)+vec3(.092,.017,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
    if(channel&&P.y<9.35)c=vec3(.165,.226,.261)*(.74+.31*moss);
-   if(channel&&abs(r-4.92)<.02&&P.y<=9.4)c=vec3(.34,.48,.28)+vec3(.41,.211,.041)*smoothstep(1.,4.,level);
+   if(channel&&abs(r-4.92)<.02&&P.y<=9.4)c=vec3(.34,.48,.28)+vec3(.26,.165,.041)*smoothstep(1.,4.,level);
    if(r<8.&&P.y<2.15)c*=vec3(.56,.71,.86);
    if(channel&&P.y<9.38)c*=.93;
  }
  if(id==0.&&r>9.4&&r<10.1)c+=vec3(.035,.081,.084);
  float reach=distance(lamp,P);
  c+=vec3(.48,.135,.083)*light/(1.+sq(reach*.248))*(channel?.4:1.);
+ if(id==0.&&r>8.&&r<12.){
+   // Warm pools on the upper courses near the two lintels.
+   float along=1.-smoothstep(.15,.83,abs(P.z/r+.27));
+   float across=smoothstep(3.,7.3,P.y);
+   c+=vec3(.198,.071,.061)*light*across*along*D.y*(1.-smoothstep(8.,11.,cameraPosition.y));
+ }
+ if(id==0.&&r>13.45&&P.y>=9.31){
+   float damp=smoothstep(.22,.34,weather.r);
+   c*=vec3(.96,1.05,1.11)*(.48+.52*damp);
+   seam=mix(seam,1.,.47);
+ }
+ if(channel&&P.y>9.37){
+   float wallFace=1.-abs(normalize(N).y);
+   c*=mix(vec3(.89,1.,.98),vec3(.96,.91,.85),wallFace);
+   c*=vec3(1.)-vec3(.55,.28,.16)*wallFace*(1.-smoothstep(-2.,-.3,P.x));
+   c+=vec3(.037,.045,.009)*light*wallFace*smoothstep(1.,2.,P.x);
+   seam=mix(seam,pow(max(.001,seam),1.8),wallFace);
+ }
  // Water-coloured bounce near the submerged treads and a broad shadow
  // on the far drum. Both are softened with distance.
  if(r<9.&&P.y<3.){
@@ -92,14 +111,14 @@ vec3 stonework(float id,float r){
    c+=vec3(.014,.042,.043)*light;
  }
  if(r>9.&&P.y<9.3)c*=vec3(.88,.93,.97);
- if(channel)c*=vec3(1.,1.,.98);
+ if(id==1.&&P.y>9.3)c*=vec3(.84,.966,1.);
  if(vault||r>13.45){
    float farWall=smoothstep(5.,13.4,P.z)*smoothstep(9.4,11.,cameraPosition.y)*smoothstep(19.,25.,dist);
    c*=vec3(1.)-farWall*vec3(.73,.63,.57);
    c*=1.-.44*smoothstep(17.,29.,dist);
    if(vault){
      float crown=1.-smoothstep(1.1,7.,r);
-     seam=mix(seam,seam*(.72+.54*step(.5,m.a)),relief);
+     seam=mix(seam,seam*(.84+.3*step(.5,m.a)),relief);
      seam=mix(seam,.86+.18*(m.b-.5),crown*.7);
    }
  }
@@ -153,7 +172,7 @@ vec3 ripples(float r){
 vec3 cascade(float id){
  if(id==7.){
    vec4 rip=texture2D(stone,vec2(P.x,P.z-waterTime*1.95)*vec2(.38,.095));
-   return vec3(.056,.196,.24)+fall*flow*vec3(.09,.27,.25)*smoothstep(.7,.84,rip.b);
+   return vec3(.091,.273,.302)+fall*flow*vec3(.09,.27,.25)*smoothstep(.69,.82,rip.b);
  }
  if(flow*fall<.01)discard;
  float h=P.y+waterTime*4.25;
@@ -177,7 +196,9 @@ vec3 carving(float id){
  if(id==12.)oc*=.44;
  if(id==14.)oc*=.24;
  if(id==15.)oc*=1.08;
- vec3 dark=mix(vec3(.023,.037,.066),vec3(.39,.58,.49),sat(.21+.74*top+.19*n.z))*oc;
+ float cold=sat(.21+.74*top+.19*n.z);
+ cold=mix(cold,floor(cold*3.+.5)/3.,.74*facets);
+ vec3 dark=mix(vec3(.033,.063,.133),vec3(.407,.633,.5),cold)*oc;
  float f=(.18+.32*top+.25*d+.484/(1.+m*m*.73))*oc;
  // A trace of cool fill reaches the planes that turn away from the lamp.
  float rim=max(.0,dot(n,normalize(vec3(-.84,.23,-.46))));
@@ -219,6 +240,7 @@ vec3 carving(float id){
  if(id==13.)shade=mix(dark,vec3(1.33,.81,.19),light);
  if(id==9.)shade+=vec3(.034,-.039,.016)*smoothstep(.19,.62,abs(n.x))*light;
  if(id==9.)shade+=vec3(.02,.104,.052)*sat(-n.x)*light*(1.-overhead);
+ if(id==9.)shade+=vec3(-.046,.061,.039)*light*(1.-overhead)*smoothstep(.19,.62,-L.x);
  if(id==11.||id==15.)shade*=1.-overhead*vec3(.27,.18,.27);
  else shade+=vec3(.134,.021,-.08)*overhead*light*sat(top);
  return shade;
