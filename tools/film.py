@@ -13,7 +13,7 @@ play={
     5.57:'+d',6.06:'+ArrowLeft',6.31:'-ArrowLeft',6.57:'-d',
     7.07:'+w +q',7.23:'+ArrowUp',7.65:'-q',7.73:'-ArrowUp',8.19:'-w',
     8.33:'Space',18.74:'Space +a +ArrowRight +f',19.05:'-f',19.34:'-ArrowRight',
-    19.83:'-a +s',19.95:'+ArrowDown',20.25:'-ArrowDown',
+    19.83:'-a +s',20.54:'+ArrowDown',20.84:'-ArrowDown',
     21.64:'-s',22.16:'e',23.85:'+ArrowDown',23.99:'-ArrowDown',
     25.31:'+w',25.79:'-w',26.14:'+ArrowDown',26.27:'-ArrowDown'
 }
@@ -34,7 +34,7 @@ def record(mode,dst,width,fps,duration):
         page.reload()
         page.wait_for_function('window.study!==undefined',polling=30)
         page.keyboard.press('r')
-        args=['ffmpeg','-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',str(fps),'-i','-','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-an','-c:v','libx264','-preset','fast','-threads','4','-crf','16','-movflags','+faststart',str(dst)]
+        args=['ffmpeg','-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',str(fps),'-i','-','-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-an','-c:v','libx264','-preset','fast','-threads','4','-crf','19' if mode=='play' else '16','-movflags','+faststart',str(dst)]
         with subprocess.Popen(args,stdin=subprocess.PIPE) as encoder:
             for i in range(ceil(duration*fps)):
                 for key in inputs.get(i,[]):
