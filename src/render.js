@@ -6,12 +6,28 @@ export const defaults={
   relief:1,patina:1,occlusion:1,facets:1,gold:1,pool:1,foam:1,fall:1,
   haze:1,speed:1,glare:1,mask:1,scan:1,coarse:1,bleed:1,grain:1
 }
+// Evaluate visibility once per screen corner. The cage and fingers sit
+// within 0.3 units of the flame. More distant occluders should hide it.
+const projection=`
+uniform sampler2D depths;
+uniform vec3 source;
+varying vec2 v;
+varying float lit;
+void main(){
+ v=uv;
+ float z=texture2D(depths,source.xy).r;
+ float distanceToStone=.035*65./(65.-z*(65.-.035));
+ float margin=min(min(source.x,source.y),min(1.-source.x,1.-source.y));
+ lit=step(0.,source.z)*smoothstep(-.46,-.26,distanceToStone-source.z)*smoothstep(-.02,.12,margin);
+ gl_Position=vec4(position.xy,0.,1.);
+}`
 const display=`
 uniform sampler2D frame;
 uniform vec2 size;
 uniform vec3 source;
 uniform float time,light,glare,mask,scan,bleed,grain,level;
 varying vec2 v;
+varying float lit;
 void main(){
  vec2 d=1./size;
  vec3 c=texture2D(frame,v).rgb;
@@ -22,10 +38,11 @@ void main(){
  c=mix(c,b*.25,.31*bleed);
  vec2 delta=(v-source.xy)*vec2(size.x/size.y,1.);
  float radius=dot(delta,delta);
- float lit=smoothstep(.35,.8,texture2D(frame,source.xy).r)*step(0.,source.z);
+
  float glow=light*glare*lit;
- c+=glow*(vec3(.256,.098,.005)*exp(-radius*428.)+vec3(.063,.028,.027)*exp(-radius*13.));
- c+=glow*vec3(.055,.014,.006)*exp(-radius*760.);
+ radius*=max(.86,source.z*.165);
+ c+=glow*(vec3(.34,.126,.012)*exp(-radius*585.)+vec3(.073,.021,.036)*exp(-radius*8.));
+ c+=glow*vec3(.12,.078,.003)*exp(-radius*1000.);
  vec2 cell=v*vec2(180.*size.x/size.y,135.);
  vec3 phosphor=cos(6.283185*cell.x+vec3(-.84,0.,.84));
  c*=1.+mask*.148*phosphor;
@@ -38,14 +55,15 @@ export function createRender(canvas){
   const renderer=new T.WebGLRenderer({canvas,antialias:false})
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(66.5,16/9,.035,65)
   const target=new T.WebGLRenderTarget(800,450)
+  target.depthTexture=new T.DepthTexture(800,450)
   const settings={...defaults}
   const uniforms={}
   for(const [key,value] of Object.entries({...defaults,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
-    frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
+    depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
-    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    vertexShader:projection,
     fragmentShader:display
   }))
   screen.frustumCulled=false
@@ -63,8 +81,10 @@ export function createRender(canvas){
     for(const key in args)uniforms[key].value=args[key]
     renderer.setRenderTarget(target)
     renderer.render(scene,camera)
-    const p=uniforms.source.value.copy(args.lamp).project(camera)
-    p.set(p.x*.5+.5,p.y*.5+.5,1.-Math.abs(p.z))
+    const p=uniforms.source.value.copy(args.lamp).applyMatrix4(camera.matrixWorldInverse)
+    const z=-p.z
+    p.applyMatrix4(camera.projectionMatrix)
+    p.set(p.x*.5+.5,p.y*.5+.5,z)
     renderer.setRenderTarget(null)
     renderer.render(screen,orthographic)
   }}

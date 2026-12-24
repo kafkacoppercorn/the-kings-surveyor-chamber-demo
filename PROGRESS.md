@@ -41,3 +41,6 @@ B holds the shot and mechanical travel while the water and grain continue. P fre
 
 ## Drapery
 The visibility bake alone did not rescue the pale, smooth skirt. Rolled each panel back on itself, shortened the outer pair, raised the point of the waist and cut a lower mantle. Saved the bright intermediate. The direction is closer, but the copper hue is too uniform and the emitted light can wink behind a bar of its own cage.
+
+## Depth-aware glow and timing
+Replace the single brightness sample with a linearized depth comparison that tolerates the cage. A 5.2 s rAF sample per shot in Chromium 161 on SwiftShader returned 23.12/25.11 fps for Stair/Ascent at 960 × 540 and 17.01/12.15 at 1280 × 720. Metal on Apple Paravirtual delivered 60.0/60.0 at 1280 × 720 before the depth change. Measure the finished version again. Next: test coarser sampling and compare temporal stability.

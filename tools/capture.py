@@ -17,9 +17,10 @@ class Local(SimpleHTTPRequestHandler):
 def browser(width=960):
     with ThreadingHTTPServer(('127.0.0.1',0),Local) as server,sync_playwright() as p:
         threading.Thread(target=server.serve_forever,daemon=True).start()
-        b=p.chromium.launch(timeout=15000,args=['--use-angle=swiftshader','--disable-background-timer-throttling'])
+        backend=os.getenv('ANGLE','metal' if sys.platform=='darwin' else 'swiftshader')
+        b=p.chromium.launch(timeout=15000,args=['--enable-gpu','--use-angle='+backend,'--disable-background-timer-throttling'])
         page=b.new_page(viewport={'width':width,'height':width*9//16})
-        page.on('console',lambda msg:print(msg.text[:2400]) if msg.type in ['error','warning'] else None)
+        page.on('console',lambda msg:print(msg.text[:2400]) if msg.type in ['error','warning'] and 'ReadPixels' not in msg.text else None)
         page.on('pageerror',lambda e: print(e))
         page.goto('http://127.0.0.1:%s'%server.server_port)
         page.wait_for_function('window.study!==undefined',timeout=7000)
