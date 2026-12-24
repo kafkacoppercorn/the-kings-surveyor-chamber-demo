@@ -86,3 +86,6 @@ tools/travel.py found 1.984, 1.168 and 0.850 unit jumps in a 50 ms step above th
 
 ## Offline entry
 Play.html embeds the source modules, CSS and Three.js license. A #shot=13 link opens the frozen Ascent. Rebuilt with tools/pack.py, disconnected the browser and matched all 11 captures byte-for-byte against the HTTP build. Disk index redirect, default motion and B passed.
+
+## Gallery and recordings
+All eleven 960 × 540 gallery images come from the offline build. Checked thumbnails, navigation, wipe extremes, four window widths and launching Kindling from disk. Recorded 28 seconds of browser keyboard events including the crossing and return, plus the 35.15 s reference/route pair. Delaying the look down until clear of the upper rail kept the head in frame. Video time advances in exact 1/60 s steps to isolate encoding overhead. Movie frame rates are separate from live performance.

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The King's Surveyor · Chamber comparisons</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#edf0df;--line:#344340;--gold:#e9bf7d;--cool:#93cbbf;--muted:#a3b4af;background:#0a1215;color:var(--paper);font:15px/1.5 system-ui,sans-serif}
+body{margin:auto;padding:clamp(16px,2.4vw,48px);max-width:2050px}
+header,section,nav,footer,.tools,.mode,.labels,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:17px}
+a,button{color:inherit;text-underline-offset:.25em}
+a:hover,button:hover{color:var(--gold)}
+a:focus-visible,button:focus-visible,.moving:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+.logo{letter-spacing:.15em;font-size:11px;font-weight:650;text-transform:uppercase;color:var(--gold)}
+.logo b{color:var(--muted);font-weight:500}
+nav,.tools,.mode,.pair{justify-content:flex-start}
+nav,section,footer{flex-wrap:wrap}
+nav a,.labels a,footer a{text-decoration:none}
+nav{font-size:13px;gap:22px}
+h1{font:normal clamp(30px,3vw,49px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}
+h1 span{display:inline-block;vertical-align:middle;letter-spacing:.03em;font:normal 14px ui-monospace,monospace;color:var(--gold);padding-right:16px}
+section{margin:23px 0 16px}
+button,.launch{font:500 13px system-ui;cursor:pointer;background:transparent;border:1px solid var(--line);padding:9px 13px;border-radius:4px;line-height:1.3}
+.launch{background:#e8c48a;color:#142022;text-decoration:none}
+.launch:hover{background:#f9dca7;color:#142022}
+.mode,.pair{gap:0}
+.mode button:first-child,.pair button:first-child{border-radius:4px 0 0 4px}
+.mode button+button,.pair button+button{border-radius:0 4px 4px 0;margin-left:-1px}
+.mode button[aria-pressed=true]{background:#263a39;color:#b5e3d6;border-color:#58736e}
+.labels,.images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.labels{margin-bottom:7px;font-size:12px;color:var(--muted)}
+.labels a{display:flex;align-items:center;gap:9px}
+.labels small{font-size:11px;opacity:.76}
+.labels a:before{content:"";width:6px;aspect-ratio:1;border-radius:50%;background:var(--gold)}
+.labels a+a:before{background:var(--cool)}
+.images{position:relative;background:#05090b;gap:10px}
+img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.moving{--split:50%;max-width:min(100%,960px,99vh);margin:auto}
+.moving .images{display:block}
+.moving #ref{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.moving .labels a+a{justify-self:end}
+#slider{display:none}
+.moving #slider{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.moving .images:before,.moving .images:after{content:"";pointer-events:none;position:absolute;top:0;left:var(--split);background:var(--paper);height:100%;width:2px;z-index:1;transform:translateX(-50%);box-shadow:0 1px 5px #0008}
+.moving .images:after{content:"‹  ›";text-align:center;line-height:33px;font-size:19px;color:#112225;height:35px;width:35px;border-radius:50%;top:50%;transform:translate(-50%,-50%)}
+.caption{display:flex;align-items:baseline;gap:16px;margin:17px 0 20px}
+.caption small{color:var(--gold);font:12px ui-monospace,monospace;white-space:nowrap}
+p{margin:0;color:#cedad3;font:normal 17px/1.45 Georgia,serif;max-width:90ch}
+#strip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px}
+#strip button{padding:3px;text-align:left;background:#121e21;color:var(--muted);font:11px/1.6 ui-monospace,monospace}
+#strip span{display:block;padding:4px 4px 1px}
+#strip img{opacity:.68}
+#strip button:hover img,#strip [aria-current=true] img{opacity:1}
+#strip [aria-current=true]{border-color:var(--gold);color:var(--gold)}
+footer{margin-top:19px;border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:12px}
+@media(max-width:850px){
+  header{align-items:flex-start;flex-direction:column}
+  #strip{grid-template-columns:repeat(6,1fr);gap:5px}
+  section{margin-top:14px}
+  .tools{gap:8px;flex-wrap:wrap}
+  button,.launch{padding:8px 10px}
+  h1{width:100%}
+  .labels small{display:none}
+  .caption{gap:10px;margin:12px 0}
+  .labels,.images{gap:4px}
+}
+</style>
+<header>
+  <div class="logo">The King’s Surveyor <b> &nbsp; / &nbsp; Shot study</b></div>
+  <nav aria-label="Recordings"><a href="motion.mp4">Paired motion ↗</a><a href="gameplay.mp4">Free play ↗</a></nav>
+</header>
+<main>
+<section>
+  <h1><span id="stamp"></span><strong style="font-weight:normal" id="heading"></strong></h1>
+  <div class="tools">
+    <div class="pair"><button id="prev" aria-label="Previous view">←</button><button id="next" aria-label="Next view">→</button></div>
+    <div class="mode"><button id="both" aria-pressed="true">Side by side</button><button id="wipe" aria-pressed="false">Wipe</button></div>
+    <a class="launch" id="launch" target="_blank" rel="noopener">Play this view ↗</a>
+  </div>
+</section>
+<div id="stage">
+  <div class="labels">
+    <a id="raw" target="_blank" rel="noopener">Footage <small>960 × 540 ↗</small></a>
+    <a id="capture" target="_blank" rel="noopener">Three.js <small>960 × 540 ↗</small></a>
+  </div>
+  <div class="images">
+    <img id="ref" alt="Reference"><img id="match" alt="Reconstruction">
+    <input id="slider" type="range" min="0" max="100" step=".25" value="50" aria-label="Percentage of reference visible">
+  </div>
+</div>
+<div class="caption" aria-live="polite"><small id="count"></small><p id="note"></p></div>
+<div id="strip" role="group" aria-label="Comparison views"></div>
+</main>
+<footer><span>← → to change views &nbsp; · &nbsp; Drag the wipe to compare outlines</span>
+<span>Play opens on a frozen frame. Press <b>B</b> for the breakdown or <b>C</b> to continue the shot.</span></footer>
+<script>
+const frames=[
+  [0,'Dormant','Follow the cold light under the mantle. The original drops almost to black there. The reconstruction retains more detail in the folds.'],
+  [4,'Kindling','The spill hangs just to the left of the crown. Compare the amber panes with the pool of softer colour on the stone. The rebuilt lamp is larger.'],
+  [8,'Stair','Trace the red railing as it turns inward. The inner wash breaks at the hem. The prototype has cleaner edges and a more regular fence.'],
+  [13,'Ascent','The lamp stays near the same point while the lip passes behind it. The original robe has more broken, angular changes of colour.'],
+  [17,'Scallops','Look across the horizontal diameter. Two dark bites flank each side. The hand points down and left in both rooms. The channel projects farther in the footage.'],
+  [20,'Flood','The arch openings have disappeared under the water. Use the railing gap to read the turn. The moving highlights in the source spread farther toward the wall.'],
+  [21,'Threshold','Compare the paths between the parapets. The two sight lines converge on the turning figure. The rebuilt side openings are narrower.'],
+  [25,'Spillway','The rail gap is coming around to the end of the water channel. Look at the wash under the hem and at the changing colour above the crown.'],
+  [27,'Meeting','The figure meets the camera over the lip. The original breaks the brightest colour across the shoulder and waist. The replica concentrates it around the lamp.'],
+  [31,'Ebb','The rail opening stays at the top as the channel swings toward the right. The original channel fills more of that edge.'],
+  [34,'Profile','The returning arch openings frame the lamp. Notice the different exposure on the two parapets and the wider cape in the reconstruction.']
+]
+const $=id=>document.getElementById(id)
+const stamp=s=>'00:'+String(s).padStart(2,'0')
+let current
+const buttons=frames.map(([s,label],i)=>{
+  const button=document.createElement('button')
+  button.title=label
+  button.setAttribute('aria-label',stamp(s)+' '+label)
+  button.innerHTML='<img alt="" src="match/'+s+'.png"><span>'+stamp(s)+'</span>'
+  button.onclick=()=>show(i)
+  $('strip').append(button)
+  return button
+})
+function show(i){
+  current=(i+frames.length)%frames.length
+  const [s,label,text]=frames[current]
+  $('heading').textContent=label
+  $('stamp').textContent=stamp(s)
+  $('note').textContent=text
+  $('count').textContent=String(current+1).padStart(2,'0')+' / '+frames.length
+  $('ref').src=$('raw').href='ref/'+s+'.jpg'
+  $('match').src=$('capture').href='match/'+s+'.png'
+  $('ref').alt=label+' at '+s+' seconds in the reference'
+  $('match').alt=label+' at '+s+' seconds in Three.js'
+  $('launch').href='../Play.html#shot='+s
+  buttons.forEach((b,j)=>b.setAttribute('aria-current',String(current===j)))
+  history.replaceState(null,'','#'+s)
+}
+function wipe(on){
+  $('stage').classList.toggle('moving',on)
+  $('wipe').setAttribute('aria-pressed',String(on))
+  $('both').setAttribute('aria-pressed',String(!on))
+}
+$('slider').oninput=e=>$('stage').style.setProperty('--split',e.target.value+'%')
+$('wipe').onclick=()=>wipe(true)
+$('both').onclick=()=>wipe(false)
+$('prev').onclick=()=>show(current-1)
+$('next').onclick=()=>show(current+1)
+addEventListener('keydown',e=>{
+  if(e.target===$('slider')||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.key==='ArrowRight')show(current+1)
+  if(e.key==='ArrowLeft')show(current-1)
+})
+const start=frames.findIndex(([s])=>String(s)===location.hash.slice(1))
+show(start<0?1:start)
+</script>
+</html>
