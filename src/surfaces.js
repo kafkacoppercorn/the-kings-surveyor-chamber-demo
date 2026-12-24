@@ -76,11 +76,11 @@ vec3 stonework(float id,float r){
    if(P.y>8.85&&P.y<9.21&&r>9.4)c*=1.24;
    if(id==0.&&r>13.45&&P.y>=9.31)c*=1.24;
    if(id==1.&&P.y>9.2)c+=vec3(.01,.058,.061);
-   if(channel)c+=vec3(.016,.073,.098)+vec3(.22,.038,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
-   if(channel&&P.y<9.35)c=vec3(.165,.226,.261)*(.6+.31*moss);
-   if(channel&&abs(P.z+4.44)<.02)c=vec3(.34,.48,.28)+vec3(.41,.211,.041)*smoothstep(1.,4.,level);
+   if(channel)c+=vec3(.023,.078,.091)+vec3(.22,.038,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
+   if(channel&&P.y<9.35)c=vec3(.165,.226,.261)*(.74+.31*moss);
+   if(channel&&abs(r-4.92)<.02&&P.y<=9.4)c=vec3(.34,.48,.28)+vec3(.41,.211,.041)*smoothstep(1.,4.,level);
    if(r<8.&&P.y<=2.1)c*=vec3(.71,.81,1.02);
-   if(channel&&P.y<9.38)c*=.71;
+   if(channel&&P.y<9.38)c*=.93;
  }
  if(id==0.&&r>9.4&&r<10.1)c+=vec3(.035,.081,.084);
  float reach=distance(lamp,P);
@@ -137,8 +137,8 @@ vec3 ripples(float r){
 }
 vec3 cascade(float id){
  if(id==7.){
-   vec4 rip=texture2D(stone,vec2(P.x,P.z-waterTime*1.95)*vec2(.4,.13));
-   return vec3(.056,.196,.24)+fall*flow*vec3(.09,.27,.25)*smoothstep(.72,.86,rip.b);
+   vec4 rip=texture2D(stone,vec2(P.x,P.z-waterTime*1.95)*vec2(.38,.095));
+   return vec3(.056,.196,.24)+fall*flow*vec3(.09,.27,.25)*smoothstep(.7,.84,rip.b);
  }
  if(flow*fall<.01)discard;
  float h=P.y+waterTime*4.25;

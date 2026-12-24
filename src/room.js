@@ -85,11 +85,34 @@ export function room(mat){
   }
   // Shallow, dark arched opening above the opposite walk.
   b.grid(14,1,3,(u,v)=>[.86*cos(PI*u),9.38+v*(.14+.85*sin(PI*u)),13.95,u,v,.12])
-  // Channel faces -Z
-  b.box(4,0,9.08,-7.047,4.38,.64,5.215)
-  for(let side of [-1,1])b.box(4,side*2,9.86,-6.75,.38,.92,4.62)
-  b.box(7,0,9.414,-6.88,1.76,.018,4.88)
-  b.grid(1,1,6,(u,v)=>[(u-.5)*1.76,9.42*v,-4.439,u,v])
+  // Cut the front of the channel to a radius, leaving the two side
+  // walls projecting slightly farther than the falling sheet.
+  const lip=x=>-Math.sqrt(4.92**2-x*x)
+  for(const y of [8.78,9.4]){
+    b.grid(40,1,4,(u,v)=>{
+      const x=(u-.5)*4.38,z=v?lip(x):-9.72
+      return [x,y,z,x,z,1.08]
+    })
+  }
+  for(const sign of [-1,1]){
+    b.grid(1,1,4,(u,v)=>{
+      const x=sign*2.19,z=u?lip(x):-9.72
+      return [x,8.78+v*.62,z,z,.62*v]
+    })
+    b.box(4,sign*2,9.86,-6.75,.38,.92,4.62)
+  }
+  b.grid(40,1,4,(u,v)=>{
+    const x=(u-.5)*4.38
+    return [x,8.78+v*.62,lip(x),x,.62*v,1.14]
+  })
+  b.grid(18,1,7,(u,v)=>{
+    const x=(u-.5)*1.76
+    return [x,9.416,v?lip(x):-9.32,u,v]
+  })
+  b.grid(18,1,6,(u,v)=>{
+    const x=(u-.5)*1.76
+    return [x,9.418*v,lip(x)+.024,u,v]
+  })
   for(let i=0;i<2;i++){
     const sign=i===0?1:-1
     b.box(1,sign*3.03,9.62,-10.65,.43,.44,2.43)

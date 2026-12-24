@@ -50,3 +50,6 @@ Tested a 360-line colour target. The softer edges suit the reference and the mas
 
 ## Motion fit
 Separate each edit so no frame interpolates between unrelated water levels. 09–16 now starts slower and ends faster. At 16 the left parapet is within about 20 display pixels at 480 wide (previously ~70). Added live double rendering during the 27.14–28.24 dissolve. In 32, the side wall position agrees but the channel ends too high in the frame. Test the concave lip seen from above.
+
+## Channel lip
+Curving the lip left the parapets in place and opened up the foot of the statue in the 32 s view. Retain the curve. It leaves the top-down lip a little short. In the last view the prototype loses the lantern side of the silhouette to dark copper. The dome over Meeting has a bright distracting pinwheel. Next: test the upper lighting and contrast in the panel.
