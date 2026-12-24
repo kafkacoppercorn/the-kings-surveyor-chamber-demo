@@ -69,11 +69,19 @@ export function statue(mat){
   profile(robe,[[3.5,.89,.595,0,0,.18],[3.614,1.053,.714,0,0,.32],[3.718,1.09,.75],[4.21,.973,.61],[4.49,.84,.48],[4.57,.69,.42],[4.72,.35,.29],[4.8,.22,.21]],
     (a,v)=>[max(0,1.23-1.69*v)*(.456*cos(a)+.19*cos(2*a+.53)+.07*sin(3*a)),.022*sin(a*7+v),.93+.09*cos(5*a),0,.072*max(0,-sin(2*a))*(1-v)])
   // Heavy back cloth, hanging in broad folds.
-  b.grid(58,7,robe,(u,v)=>{
+  b.grid(72,10,robe,(u,v)=>{
     const a=1.02+u*(tau-2.04),wave=cos(a*10+v)
-    const r=1.11-.36*v+.07*wave
-    return [sin(a)*r,4.27*v+(1-v)*(.49+.3*sin(6*a)+.17*wave),cos(a)*r-.11,u,v,.79+.16*wave]
+    const r=1.11-.34*v+.068*wave-.29*pow(v,5)
+    return [sin(a)*r,4.52*v+(1-v)*(.49+.3*sin(6*a)+.17*wave),cos(a)*r-.083,u,v,.82+.21*wave]
   })
+  // Gather the back at the shoulders instead of ending in a straight rim.
+  for(let i=0;i<8;i++){
+    const a=PI+(i-3.5)*.371
+    stroke(robe,Array.from({length:7},(_,j)=>{
+      const v=j/6,r=1.11-.38*v-.21*pow(v,4),b=a+.085*sin(v*4+i)
+      return [r*sin(b),.74+.28*sin(i)+v*(3.74-.28*sin(i)),r*cos(b)-.064,.018+.16*sin(v*PI)]
+    }),.86,8)
+  }
   stroke(robe,[[-.82,3.54,.21,.28],[-.79,3.88,.05,.31],[-.65,4.33,0,.22]])
   stroke(robe,[[.68,4.3,.08,.23],[.81,3.94,.09,.26],[.92,3.56,.19,.25],[1.08,3.25,.41,.275],[1.24,2.98,.56,.27],[1.23,2.99,.55,.165,.165,.43]])
   // Draped sleeve falls well below the arm on the lamp side.
@@ -131,8 +139,8 @@ export function statue(mat){
 }
 
 function head(profile,stroke,oval){
-  profile(skin,[[4.945,.08,.095,0,.215],[5.02,.207,.19,0,.125],[5.17,.303,.268,0,.081],[5.32,.338,.312,0,.04],[5.46,.349,.32,0,.034],[5.65,.334,.314],[5.79,.267,.218],[5.87,.02,.02]],
-    (a,v,j)=>[0,0,j===3?.79:1,0,.065*max(0,cos(a))*(1-v)])
+  profile(skin,[[4.945,.08,.095,0,.215],[5.02,.207,.19,0,.125],[5.17,.303,.268,0,.081],[5.32,.338,.312,0,.04],[5.46,.349,.32,0,.034],[5.65,.315,.302],[5.79,.267,.218],[5.87,.02,.02]],
+    (a,v,j)=>[0,0,j===3?.67:1.04,0,.065*max(0,cos(a))*(1-v)])
   oval(locks,0,5.49,-.1,.424,.486,.46,.91,24)
   stroke(skin,[[0,5.24,.386,.033],[0,5.275,.423,.066,.059],[0,5.34,.411,.052],[0,5.47,.347,.066]])
   for(const s of [-1,1]){
@@ -147,17 +155,23 @@ function head(profile,stroke,oval){
         path.push([s*(.215+.188*sin(PI*v)+.048*sin(17*v+t)+.257*v),
           5.79-v*(1.32-.171*sin(i*2)),.24-i*.135-.19*sin(PI*v)+.432*v*v+.07*sin(15*v+i),j===16?.018:r])
       }
-      stroke(locks,path,.84+.06*i,8)
+      stroke(locks,path,.93+.06*i,8)
     }
   }
   stroke(skin,[[-.097,5.154,.371,.008],[0,5.15,.393,.032],[.097,5.154,.371,.008]])
   stroke(cut,[[-.101,5.166,.379,.005],[0,5.169,.409,.01],[.101,5.166,.379,.005]])
-  for(let i=0;i<7;i++){
-    const x=(i-3)*.094
-    stroke(locks,Array.from({length:14},(_,j)=>{
-      const a=.43+j*.157
-      return [x+.029*sin(j+i),5.48+.472*sin(a)-x*x,.445*cos(a)-.082,.071]
-    }),1,8)
+  // Concentric twists are mostly seen as a silhouette from above.
+  for(let side of [-1,1]){
+    stroke(locks,Array.from({length:72},(_,i)=>{
+      const v=i/71,r=.042+.359*v,t=side*PI+7.61*v
+      return [r*cos(t),5.97-.209*v*v+.016*sin(14*t),-.071+1.052*r*sin(t),.047+.019*v]
+    }),1.06,8)
+    for(let i=0;i<3;i++){
+      stroke(locks,Array.from({length:14},(_,j)=>{
+        const v=j/13
+        return [side*(.064+.133*i+.085*sin(v*PI)+.019*sin(v*10+i)),5.84-1.42*v,-.24-.196*sin(v*PI)-.116*v,(1.-v*.86)*.144]
+      }),.89+.065*i,8)
+    }
   }
   profile(trim,[[5.615,.451,.491,0,-.046],[5.674,.462,.506,0,-.046],[5.75,.436,.481,0,-.046]],
     a=>[-.054*cos(a),0,1])

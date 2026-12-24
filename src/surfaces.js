@@ -142,9 +142,9 @@ vec3 ripples(float r){
  float width=(.134-.074*phase)*sat(.49+split);
  float crest=(1.-smoothstep(width,width+.026,abs(r-wavefront)))*sat(width*52.);
  crest*=1.-smoothstep(.82,1.,phase);
- float below=1.-smoothstep(.62,.95,normalize(cameraPosition-P).y);
+ float below=1.-smoothstep(.67,.92,normalize(cameraPosition-P).y);
  float clear=1.-smoothstep(1.25,1.84,e);
- vec3 froth=mix(vec3(.167,.655,.51),vec3(.596,.695,.94),sat(.37*clear+.22*swirl+below*(clear*.57+.12)));
+ vec3 froth=mix(vec3(.167,.655,.51),vec3(.596,.695,.94),smoothstep(.24,.56,.14*clear+.18*swirl+below*(clear*.58+.19)));
  return mix(c,froth,sat(foam*max(wake,crest)*(.21+.79*flow)));
 }
 vec3 cascade(float id){
@@ -170,21 +170,28 @@ vec3 carving(float id){
  float m=length(l),d=dot(n,normalize(l));
  float top=dot(n,normalize(vec3(.25,1.,.32)));
  float oc=mix(1.,D.y,occlusion);
- if(id==11.)oc*=.78;
+ if(id==11.)oc*=.836;
  if(id==12.)oc*=.44;
  if(id==14.)oc*=.24;
  if(id==15.)oc*=1.08;
  vec3 dark=mix(vec3(.023,.037,.066),vec3(.39,.58,.49),sat(.21+.74*top+.19*n.z))*oc;
- float f=(.174+.34*top+.25*d+.51/(1.+m*m*.67))*oc;
+ float f=(.18+.32*top+.25*d+.484/(1.+m*m*.73))*oc;
  // A trace of cool fill reaches the planes that turn away from the lamp.
  float rim=max(.0,dot(n,normalize(vec3(-.84,.23,-.46))));
  float cloth=float(id==9.);
- f+=cloth*.128*oc+rim*.052;
+ f+=cloth*.116*oc+rim*.055;
+ if(id==10.)f+=.078;
+ if(id==11.)f+=.04;
+ if(id==9.)f-=.08*smoothstep(3.92,4.32,L.y);
  float shoulder=smoothstep(.35,1.05,abs(L.x))*(1.-smoothstep(3.6,4.38,L.y));
  f-=.094*shoulder;
  float view=dot(normalize(cameraPosition-P),normalize(vec3(lamp.x,0.,lamp.z)));
  float direct=smoothstep(.48,.91,view);
- f+=.052*direct;
+ f+=.048*direct;
+ float high=smoothstep(5.1,8.85,level);
+ // Colour the areas facing the lamp as it nears the high gallery.
+ float nearLight=smoothstep(.04,.71,d)*high*(1.-smoothstep(4.54,5.055,L.y));
+ f+=.24*nearLight;
  f=mix(f,floor(f*7.+.5)/7.,.38*facets);
  vec3 c=mix(vec3(.14,.093,.198),vec3(.514,.15,.272),smoothstep(.0,.37,f));
  c=mix(c,vec3(1.,.705,.268),smoothstep(.29,.911,f));
@@ -193,15 +200,20 @@ vec3 carving(float id){
  c+=vec3(.107,.01,.003)*sat(d);
  if(id==13.)c=vec3(1.65,1.21,.47);
  else {
-   c*=.916+.144*smoothstep(5.,9.,level);
+   c*=.875+.145*high;
+   c+=vec3(.17,.14,.151)*nearLight;
+   if(id==9.&&L.y<3.1)c*=vec3(1.,.945,.97);
    c+=vec3(.046,.062,.015)*smoothstep(.0,.63,-L.x);
  }
  float overhead=smoothstep(.57,.98,normalize(cameraPosition-P).y);
  float broadside=1.-smoothstep(.2,.72,view);
- if(id==10.||id==11.||id==15.)c+=vec3(.18,.22,.076)*sat(top)*overhead;
+ if(id==10.||id==11.||id==15.)c+=vec3(.034,.051,.056)*sat(top)*overhead;
  vec3 shade=mix(dark,c,sat(light)*(.38+.62*smoothstep(-.12,.7,view)));
- shade+=vec3(.097,.107,.079)*light*broadside*sat(top+.52);
+ shade+=vec3(.132,.156,.101)*light*broadside*sat(top+.39);
+ shade+=vec3(.041,.045,.02)*light*sat(top);
+ if(id==11.||id==15.)shade+=vec3(.063,.107,.041)*broadside*light;
  if(id==13.)shade=mix(dark,vec3(1.33,.81,.19),light);
+ if(id==9.)shade+=vec3(.034,-.039,.016)*smoothstep(.19,.62,abs(n.x))*light;
  return shade;
 }
 void main(){

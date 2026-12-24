@@ -59,3 +59,6 @@ dfeac2c moved back and narrowed the lens. 6aa2866 reverted it after 31 exposed t
 
 ## Off-path travel
 The first keyboard-only ride passed through the brass bars and the return stopped the water immediately. Added a clearance ramp around each rail, kept the flow through most of the descent, then recorded the whole route at 15 and 30 fps. It now reaches the walkway and returns without a cut. Next: check rear and lateral views, run individual switch comparisons and record final moving pairs.
+
+## Rear inspection
+A lateral view revealed a straight open rim across the shoulders. Gathered the back into the mantle, added the spiral visible on the crown and adjusted the light on the face. Rechecked 04, 08, 13, 27, 31 and 34. In the overhead rise the fingertips lag the source by about 33 degrees. Check this against the moving rail gap.
