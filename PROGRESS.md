@@ -65,3 +65,6 @@ A lateral view revealed a straight open rim across the shoulders. Gathered the b
 
 ## Overhead phase and reflection
 Advancing the rising shot about 33 degrees puts both rail and fingertips in position at 17 and 20. The descending camera keeps the opening at the top. Dimmed the halo looking down on the lamp's metal lid, confined flecks to the edges of a soft pool reflection. Checked 08, 17, 20, 25, 29 and 31. The 08 torso is still too bright and the foreground rail stops short.
+
+## Foreground rails and individual controls
+The 5.3 and 9.1 frames show short returns at the ends of the stair fences. Added them at estimated radial distances, reduced tread bounce and compared the lamp at 0.70 and 1.00 in Stair. The controls suggested keeping a bright source and cooling the stone seen from above. tools/effects.py exercised 15 pixel changes and exact restorations, plus independent pause of the water clock. Recheck after the last changes.

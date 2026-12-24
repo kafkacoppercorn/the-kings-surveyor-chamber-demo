@@ -11,6 +11,12 @@ function rail(b,r,y,n,angle,gap,h,kind){
     b.box(kind,r*sin(a),y+h*.51,r*cos(a),w,h*1.07,w,a)
   }
 }
+// Short returns onto the inner treads, seen edge-on on the left in Stair.
+function gateRail(b,a){
+  const bar=(r,y,w,h,d)=>b.box(3,r*sin(a),y,r*cos(a),w,h,d,a)
+  for(const height of [2.41,2.1,1.28])bar(5.1,height,.066,.059,.97)
+  for(let i=0;i<5;i++)bar(4.62+i*.24,1.8,.051,1.31,.051)
+}
 export function room(mat){
   const b=new Batch()
   // Drum and corbelled vault
@@ -73,7 +79,8 @@ export function room(mat){
   }
   b.ring(1,0,-.08,4.33,-.08)
   rail(b,7.45,2.1,125,-1.67,.17,1.17,3)
-  rail(b,5.72,1.2,85,.84,1.25,1.22,3)
+  rail(b,5.58,1.2,91,.49,.86,1.22,3)
+  for(const a of [-.37,.19,1.35])gateRail(b,a)
   // Freestanding lintel and guide post visible from the stairs.
   for(const gate of [-1.67,1.67]){
   for(const sign of [-1,1]){

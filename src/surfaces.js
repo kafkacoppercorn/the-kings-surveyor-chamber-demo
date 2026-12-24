@@ -79,7 +79,7 @@ vec3 stonework(float id,float r){
    if(channel)c+=vec3(.023,.078,.091)+vec3(.22,.038,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
    if(channel&&P.y<9.35)c=vec3(.165,.226,.261)*(.74+.31*moss);
    if(channel&&abs(r-4.92)<.02&&P.y<=9.4)c=vec3(.34,.48,.28)+vec3(.41,.211,.041)*smoothstep(1.,4.,level);
-   if(r<8.&&P.y<2.15)c*=vec3(.71,.81,1.02);
+   if(r<8.&&P.y<2.15)c*=vec3(.56,.71,.86);
    if(channel&&P.y<9.38)c*=.93;
  }
  if(id==0.&&r>9.4&&r<10.1)c+=vec3(.035,.081,.084);
@@ -88,8 +88,8 @@ vec3 stonework(float id,float r){
  // Water-coloured bounce near the submerged treads and a broad shadow
  // on the far drum. Both are softened with distance.
  if(r<9.&&P.y<3.){
-   c+=vec3(.042,.122,.113)*light*(1.-smoothstep(.2,2.9,P.y-level));
-   c+=vec3(.02,.053,.053)*light;
+   c+=vec3(.025,.079,.068)*light*(1.-smoothstep(.2,2.9,P.y-level));
+   c+=vec3(.014,.042,.043)*light;
  }
  if(r>9.&&P.y<9.3)c*=vec3(.88,.93,.97);
  if(channel)c*=vec3(1.,1.,.98);
@@ -110,7 +110,7 @@ vec3 iron(float id){
  float m=texture2D(stone,P.xz*.08).b;
  float lampSide=1./(1.+sq(distance(P,lamp)*.56));
  if(id==5.)lampSide*=.62;
- if(length(P.xz)<6.&&id==3.)lampSide+=.45*light*smoothstep(-3.,2.,P.z);
+ if(length(P.xz)<6.&&id==3.)lampSide+=.46*light*smoothstep(.0,3.8,P.z)*(1.-smoothstep(1.15,3.54,P.x));
  return mix(vec3(.07,.105,.15),id==5.?vec3(.41,.364,.194):vec3(.148,.235,.234),m)
        +light*vec3(.48,.04,.12)*lampSide;
 }
@@ -210,12 +210,15 @@ vec3 carving(float id){
  }
  float overhead=smoothstep(.57,.98,normalize(cameraPosition-P).y);
  float broadside=1.-smoothstep(.2,.72,view);
- vec3 shade=mix(dark,c,sat(light)*(.38+.62*smoothstep(-.12,.7,view)));
+ float fromAbove=smoothstep(.06,.41,normalize(cameraPosition-vec3(0.,level+3.,0.)).y);
+ float warmth=1.-.39*fromAbove*(1.-overhead);
+ vec3 shade=mix(dark,c,sat(light)*(.38+.62*smoothstep(-.12,.7,view))*warmth);
  shade+=vec3(.132,.156,.101)*light*broadside*sat(top+.39);
  shade+=vec3(.041,.045,.02)*light*sat(top);
  if(id==11.||id==15.)shade+=vec3(.063,.107,.041)*broadside*light;
  if(id==13.)shade=mix(dark,vec3(1.33,.81,.19),light);
  if(id==9.)shade+=vec3(.034,-.039,.016)*smoothstep(.19,.62,abs(n.x))*light;
+ if(id==9.)shade+=vec3(.02,.104,.052)*sat(-n.x)*light*(1.-overhead);
  if(id==11.||id==15.)shade*=1.-overhead*vec3(.27,.18,.27);
  else shade+=vec3(.134,.021,-.08)*overhead*light*sat(top);
  return shade;
