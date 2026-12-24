@@ -155,9 +155,12 @@ vec3 ripples(float r){
  // Keep the churning inner band separate from a single expanding crest.
  float swirl=sin(3.*a+5.8*r-clock*3.1)+.57*cos(5.*a-3.*r+clock*4.);
  float fine=texture2D(stone,p*.71+clock*.12).b-.5;
- float e=length(p*vec2(.86,1.))+.137*swirl+fine*.51;
- float wake=1.-smoothstep(1.715,1.828,e);
- wake=max(wake,step(e,2.13)*smoothstep(.41,.6,cos(r*13.+a*3.-clock*4.)+.7*swirl-.73));
+ float e=length(p*vec2(.86,1.))+.14*swirl+fine*.63;
+ float wake=1.-smoothstep(1.63,1.78,e);
+ // Let the water show through the wash in the trough between two curls.
+ float chop=cos(r*14.+a*3.-clock*4.)+.71*swirl;
+ wake*=.57+.43*smoothstep(-1.06,-.6,chop);
+ wake=max(wake,step(e,2.13)*smoothstep(.99,1.33,chop));
  float phase=fract((clock-7.36)/1.986);
  float wavefront=1.59+1.57*phase+.046*sin(a*6.+clock)+.033*swirl;
  float split=sin(5.*a+clock*.62)+.55*cos(8.*a+3.*clock);
@@ -165,8 +168,9 @@ vec3 ripples(float r){
  float crest=(1.-smoothstep(width,width+.026,abs(r-wavefront)))*sat(width*52.);
  crest*=1.-smoothstep(.82,1.,phase);
  float below=1.-smoothstep(.67,.92,normalize(cameraPosition-P).y);
- float clear=1.-smoothstep(1.25,1.84,e);
- vec3 froth=mix(vec3(.167,.655,.51),vec3(.596,.695,.94),smoothstep(.24,.56,.14*clear+.18*swirl+below*(clear*.58+.19)));
+ float clear=1.-smoothstep(1.08,1.72,e);
+ float white=smoothstep(.22,.6,below*(clear*.81+.21*swirl+.05*chop));
+ vec3 froth=mix(vec3(.167,.655,.51),vec3(.596,.695,.94),white);
  return mix(c,froth,sat(foam*max(wake,crest)*(.21+.79*flow)));
 }
 vec3 cascade(float id){

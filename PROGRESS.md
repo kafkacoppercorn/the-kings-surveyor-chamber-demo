@@ -74,3 +74,6 @@ Profile showed identical left and right channel walls and a low vault line. Keep
 
 ## Motion review, second recording
 At 10 samples/s the blue channel behind the falling water in the source ramped up over the whole lamp fade. In the first render it jumped from 44 to 90 in 0.4 s. Split out a translucent curtain. In the 30 fps overlap, three frames before and after the midpoint showed a shift in the outgoing camera. Kept the two renders in fixed order with uninterrupted travel. Mean absolute change per channel in the central 160 × 240 pixels at the switch fell from 12.92 to 3.19 out of 255. See jerk.jpg and smooth.jpg. Next: break up the pale wash in Stair and Spillway, check panel motion and test free movement limits.
+
+## Hem
+At 25 the bright foam looked like a solid plinth. Reused the moving crest field to open troughs in it and narrowed the pale part. 05.3, 08, 09.1, 17, 25 and 32 retain the broken outer wave. The hem still reads as a tidier ellipse than in the source.
