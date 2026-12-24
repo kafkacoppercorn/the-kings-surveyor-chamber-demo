@@ -19,17 +19,17 @@ void main(){
         texture2D(frame,v+d*vec2(-.91,-.42)).rgb+
         texture2D(frame,v+d*vec2(-.42,.91)).rgb+
         texture2D(frame,v+d*vec2(.42,-.91)).rgb;
- c=mix(c,b*.25,.54*bleed);
+ c=mix(c,b*.25,.31*bleed);
  vec2 delta=(v-source.xy)*vec2(size.x/size.y,1.);
  float radius=dot(delta,delta);
  float lit=smoothstep(.35,.8,texture2D(frame,source.xy).r)*step(0.,source.z);
  float glow=light*glare*lit;
- c+=glow*(vec3(.39,.19,.04)*exp(-radius*145.)+vec3(.12,.043,.046)*exp(-radius*6.));
+ c+=glow*(vec3(.21,.105,.017)*exp(-radius*490.)+vec3(.063,.028,.027)*exp(-radius*13.));
  c+=glow*vec3(.055,.014,.006)*exp(-radius*760.);
  vec2 cell=v*vec2(180.*size.x/size.y,135.);
  vec3 phosphor=cos(6.283185*cell.x+vec3(-.84,0.,.84));
- c*=1.+mask*.184*phosphor;
- c*=1.+scan*.248*cos(6.283185*cell.y);
+ c*=1.+mask*.148*phosphor;
+ c*=1.+scan*.199*cos(6.283185*cell.y);
  float noise=fract(52.982*fract(dot(gl_FragCoord.xy+floor(time*18.),vec2(.06711,.005837))));
  c+=(noise-.5)*grain*.024;
  gl_FragColor=vec4(c,1.);

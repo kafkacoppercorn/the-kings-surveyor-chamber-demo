@@ -28,7 +28,7 @@ export function room(mat){
     const a=i*tau/12,s=sin(a),c=cos(a),half=PI/12
     const xyz=(x,y,r,...uv)=>[r*s+x*c,y,r*c-x*s,...uv]
     const spring=6.06, R=1.69
-    for(const radius of [9.7,11.38]){
+    for(const radius of [9.7,11.54]){
       const z=radius*cos(half),edge=radius*sin(half)
       for(const sign of [-1,1]){
         b.grid(1,1,0,(u,v)=>{
@@ -41,20 +41,20 @@ export function room(mat){
         return xyz(x,y,z,x,y,v?1:.86)
       })
     }
-    for(const sign of [-1,1])b.grid(1,1,0,(u,v)=>xyz(sign*R,2.1+v*3.96,(9.7+1.68*u)*cos(half),u*1.68,v*3.96,.68))
-    b.grid(24,1,0,(u,v)=>xyz(-R*cos(u*PI),spring+R*sin(u*PI),(9.7+1.68*v)*cos(half),v*1.68,u*PI*R,.58))
+    for(const sign of [-1,1])b.grid(1,1,0,(u,v)=>xyz(sign*R,2.1+v*3.96,(9.7+1.84*u)*cos(half),u*1.68,v*3.96,.68))
+    b.grid(24,1,0,(u,v)=>xyz(-R*cos(u*PI),spring+R*sin(u*PI),(9.7+1.84*v)*cos(half),v*1.68,u*PI*R,.58))
     b.grid(20,1,1,(u,v)=>{
       const x=(u*2-1)*half
-      return xyz((v?11.38:9.7)*sin(x),9.4,(v?11.38:9.7)*cos(half),u*5,v*1.68)
+      return xyz((v?11.54:9.7)*sin(x),9.4,(v?11.54:9.7)*cos(half),u*5,v*1.68)
     })
     for(let side of [-1,1]){
       const x=side*2.08
       b.box(1,s*9.39+c*x,spring,c*9.39-s*x,.87,.16,.22,a)
     }
   }
-  b.ring(0,9.4,8.96,9.4,9.14)
-  b.ring(1,9.4,9.14,9.72,9.14)
-  b.ring(1,9.4,9.4,14,9.4)
+  b.ring(0,9.35,8.96,9.35,9.14)
+  b.ring(1,9.35,9.14,9.72,9.14)
+  b.ring(1,11.09,9.4,14,9.4)
   for(let i=0;i<7;i++){
     const r=4.33+i*.445,y=i*.3
     b.ring(0,r,y,r,y+.3,0,tau,144,.53,.9)
@@ -64,9 +64,9 @@ export function room(mat){
   rail(b,7.45,2.1,144,-.3,.24,1.05,3)
   rail(b,5.7,1.2,110,-.3,.29,1,3)
   // Channel faces -Z
-  b.box(4,0,9.08,-9.25,4.1,.64,9.3)
-  for(let side of [-1,1])b.box(4,side*1.87,9.84,-9.25,.36,.88,9.3)
-  b.box(7,0,9.414,-9.25,1.66,.018,9.3)
+  b.box(4,0,9.08,-7.25,4.1,.64,5.3)
+  for(let side of [-1,1])b.box(4,side*1.87,9.84,-7.25,.36,.88,5.3)
+  b.box(7,0,9.414,-7.25,1.66,.018,5.3)
   b.grid(1,1,6,(u,v)=>[(u-.5)*1.66,9.42*v,-4.59,u,v])
   const lift=new Batch()
   rail(lift,4.05,0,94,0,.49,.95,5)

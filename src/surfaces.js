@@ -22,41 +22,58 @@ float sat(float a){return clamp(a,0.,1.);}
 vec3 stonework(float id,float r){
  bool vault=id==2.;
  bool channel=id==4.;
- vec2 st=U/(vault?vec2(2.35,2.4):channel?vec2(3.43,3.8):vec2(4.5,4.35));
- vec4 m=texture2D(stone,st);
- float modulate=texture2D(stone,(P.xz+P.yy)/21.).g;
- float seam=mix(.53,m.r,relief);
- float stain=(m.g-.5)*patina;
- float moss=smoothstep(.34,.61,modulate+stain*.55);
+ // Carry the brick bond separately from the granular stone, so the
+ // dark lower edge survives mipmapping when seen across the chamber.
+ vec2 scale=vault?vec2(.65,.194):channel?vec2(.98,.45):vec2(.88,.365);
+ if(vault)scale.x*=.8;
+ vec2 cell=U/scale;
+ vec4 m=texture2D(stone,U*.152);
+ vec2 weather=texture2D(stone,(P.xz+P.yy)/23.).gb;
+ cell+=vec2(m.b-.5,m.a-.5)*vec2(.098,.047);
+ cell.x+=.5*mod(floor(cell.y),2.);
+ vec2 edge=min(fract(cell),1.-fract(cell));
+ float mortar=min(edge.x*2.35,edge.y);
+ float chisel=smoothstep(.011,.09,mortar+(m.b-.5)*.09);
+ float chip=step(.73,m.a)*.12;
+ float stoneValue=.74+.4*m.r+chip+(.36-m.b)*.1;
+ float wall=step(13.45,r);
+ float under=1.-step(9.4,P.y);
+ float rough=max(float(vault),wall*under);
+ float seam=mix(1.,stoneValue*mix(1.-(.37+.52*rough),1.,chisel),relief);
+ float stain=(weather.g-.5)*patina;
+ float moss=smoothstep(.27,.65,weather.r+stain*.37);
  vec3 c;
  if(vault){
-   // Concentric courses read like a dark bowl from the steps.
-   float sky=pow(sat(1.-r/15.),1.16);
-   c=mix(vec3(.076,.124,.161),vec3(.39,.55,.31),sky);
-   c+=vec3(.26,.08,.095)*sky*sat((level-1.)/8.);
-   c*=.98+stain*.53+(seam-.54)*1.76;
+   float sky=pow(sat(1.-r/15.),1.56);
+   c=mix(vec3(.104,.163,.194),vec3(.39,.55,.31),sky);
+   c+=vec3(.24,.125,.11)*sky*sat((level-1.)/8.);
+   c*=1.08+stain*.31;
  }else{
-   float reach=1.-smoothstep(9.4,13.7,r);
-   float lum=.67*reach+.28*moss+.24*stain;
-   if(id==0.)lum*=.67+.26*smoothstep(3.,9.,P.y);
-   if(r>13.5&&P.y<9.3)lum=.03+moss*.18;
-   if(P.y<2.1&&id==0.)lum*=.44;
-   if(channel)lum=.69+.26*moss+.51*stain;
-   c=mix(vec3(.045,.066,.12),vec3(.34,.55,.31),sat(lum));
-   c+=vec3(.13,.12,.19)*stain;
-   c*=1.+(seam-.53)*(r>13.5&&P.y<9.4?2.45:1.04);
-   if(id==1.||channel)c+=vec3(.033,.035,.037);
+   float reach=1.-smoothstep(9.3,12.4,r);
+   float lum=reach*(.42+.44*moss)+.22*stain;
+   if(id==0.){
+     lum*=.56+.34*smoothstep(3.,9.,P.y);
+     if(r>13.45)lum=.025+moss*.17;
+     if(r>13.45&&P.y>=9.4)lum=.19+.12*moss;
+   }
+   if(P.y<2.1&&id==0.)lum*=.42;
+   if(channel)lum=(.52+.22*moss+.2*stain)*(.54+.46*abs(normalize(N).y));
+   if(id==1.&&P.y>9.2)lum=(.55+.28*moss)*(1.-.86*smoothstep(10.7,11.9,r));
+   c=mix(vec3(.036,.068,.134),vec3(.31,.53,.27),sat(lum));
+   c+=vec3(.04,.04,.05)*(m.g-.5);
+   if(id==1.||channel)c+=vec3(.024,.033,.031);
+   if(r>13.45&&P.y<9.3)c*=.65;
    c*=mix(1.,D.y,occlusion);
-   if(channel&&P.y<9.38)c*=.65;
+   if(channel&&P.y<9.38)c*=.71;
  }
  float reach=distance(lamp,P);
- c+=vec3(.43,.11,.07)*light/(1.+sq(reach*.17));
- return c;
+ c+=vec3(.32,.08,.066)*light/(1.+sq(reach*.29));
+ return c*seam;
 }
 vec3 iron(float id){
  float m=texture2D(stone,P.xz*.08).b;
- float lampSide=1./(1.+sq(distance(P,lamp)*.32));
- return mix(vec3(.07,.105,.15),id==5.?vec3(.56,.36,.19):vec3(.17,.22,.21),m)
+ float lampSide=1./(1.+sq(distance(P,lamp)*.56));
+ return mix(vec3(.07,.105,.15),id==5.?vec3(.38,.34,.175):vec3(.17,.22,.21),m)
        +light*vec3(.48,.04,.12)*lampSide;
 }
 vec3 ripples(float r){
@@ -70,27 +87,27 @@ vec3 ripples(float r){
  float m=smoothstep(0.,6.,level);
  vec3 c=mix(vec3(.06,.21,.23),vec3(.026,.079,.119),smoothstep(1.,11.,r));
  c+=pool*vec3(.08,.27,.15)*(1.-m)*(1.-smoothstep(2.,6.,r));
- c+=pool*vec3(.027,.096,.06)*(edge-.46)*2.;
+ c+=pool*vec3(.019,.059,.044)*(edge-.46)*1.6;
  c+=vec3(.024,.077,.108)*smoothstep(7.,8.9,level);
  c+=vec3(.38,.178,.04)*light/(1.+sq(distance(P,lamp)*.59));
  float ring=fract((e-time*.69)*.94);
- float wake=1.-smoothstep(1.38,1.58,e);
- float crest=smoothstep(.79,.92,ring)*(1.-smoothstep(1.5,2.71,e))*smoothstep(-.4,.15,stripe+wave);
+ float wake=1.-smoothstep(1.67,1.96,e);
+ float crest=smoothstep(.79,.92,ring)*(1.-smoothstep(1.82,3.2,e))*smoothstep(-.4,.15,stripe+wave);
  float swirl=sat(wake+crest+step(e,1.86)*step(.76,wave)*.87);
- vec3 froth=mix(vec3(.12,.77,.58),vec3(.58,.68,1.),smoothstep(.85,1.6,1.98-e+.42*wave+.7*stripe));
+ vec3 froth=mix(vec3(.12,.77,.58),vec3(.58,.68,1.),smoothstep(.85,1.6,2.62-e+.42*wave+.7*stripe));
  return mix(c,froth,foam*swirl*(.41+.59*flow));
 }
 vec3 cascade(float id){
  if(id==7.){
    vec4 rip=texture2D(stone,vec2(P.x,P.z-time*1.95)*vec2(.4,.13));
-   return vec3(.046,.18,.234)+fall*flow*vec3(.17,.46,.43)*smoothstep(.66,.79,rip.b);
+   return vec3(.046,.18,.234)+fall*flow*vec3(.09,.27,.25)*smoothstep(.72,.86,rip.b);
  }
  if(flow*fall<.01)discard;
  float h=P.y+time*5.;
- vec2 uv=vec2(U.x*.88,h*.061);
- float trail=texture2D(stone,uv+vec2(.13,h*.021)).b;
- float x=uv.x+.041*sin(h*1.6+uv.x*9.)+.033*trail;
- float streak=texture2D(stone,vec2(x,h*.095)).b;
+ vec2 uv=vec2(U.x*.88,h*.03);
+ float trail=texture2D(stone,uv+vec2(.13,h*.012)).b;
+ float x=uv.x+.021*sin(h*1.6+uv.x*9.)+.033*trail;
+ float streak=texture2D(stone,vec2(x,h*.044)).b;
  float stream=trail*.55+streak*.6;
  if(stream<.32+(1.-flow*fall)*.54)discard;
  vec3 c=mix(vec3(.069,.2,.24),vec3(.22,.62,.48),smoothstep(.44,.62,stream));
@@ -110,12 +127,16 @@ vec3 carving(float id){
  if(id==15.)oc*=1.08;
  vec3 dark=mix(vec3(.034,.06,.105),vec3(.39,.58,.49),sat(.21+.63*top+.18*n.z))*oc;
  float f=warmth*oc;
- vec3 c=mix(vec3(.205,.12,.225),vec3(.59,.21,.268),smoothstep(-.08,.41,f));
- c=mix(c,vec3(1.,.805,.38),smoothstep(.35,.91,f));
+ vec3 c=mix(vec3(.13,.14,.196),vec3(.475,.184,.259),smoothstep(-.08,.41,f));
+ c=mix(c,vec3(1.,.834,.49),smoothstep(.26,1.03,f));
  c+=vec3(.31,.28,.21)*pow(max(top,0.),6.)*oc;
- c=mix(c,vec3(.26,.28,.19),.38*(1.-smoothstep(.2,2.8,L.y)));
+ c=mix(c,vec3(.354,.346,.196),.48*(1.-smoothstep(.2,2.8,L.y)));
  if(id==13.)c=vec3(1.65,1.21,.47);
- return mix(dark,c,sat(light*gold));
+ float view=dot(normalize(cameraPosition-P),normalize(vec3(lamp.x,0.,lamp.z)));
+ float energy=.81+.18*smoothstep(5.,9.,level);
+ if(id==13.)energy=1.;
+ else c*=energy;
+ return mix(dark,c,sat(light*gold)*(.46+.54*smoothstep(-.46,.69,view)));
 }
 void main(){
  float id=floor(D.x+.5),r=length(P.xz);

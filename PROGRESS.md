@@ -23,3 +23,6 @@ Reference 04 has a diagonally wrapped sleeve and a gaze lowered toward the lamp.
 
 ## First shader pass
 The source frame at 4 s has clear frequency peaks at 6 screen pixels horizontally and 8 vertically. Decouple the 320 × 135 mask from the 800 × 450 colour buffer. Initial glow flattens the hand and mantle, wide noise overwhelms the brick bond, especially on the bridge. Next: restore joints, cool stone and shrink glow.
+
+## Separation pass
+Redrawing staggered joints in the shader instead of relying on the mip chain restored the channel courses in 21. Tighter glare restores fingers. Retain. Arcade still too dark and olive. The lip now ends too close to the eye in 21, face points up, skirt has little relief.
