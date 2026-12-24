@@ -47,3 +47,6 @@ Replace the single brightness sample with a linearized depth comparison that tol
 
 ## Motion review, first recording
 Tested a 360-line colour target. The softer edges suit the reference and the mask remains independent. Live WebM of 9.2–16.5 delivered 369 frames over 7.30 s, but the simulation advanced 6.52 s during capture. Reviewed matched frames separately at 9.3, 11, 13, 14.5 and 16. The channel exits too late even at matching times. The final pitch is also too steep near 32. Next: retime those keys and capture with a controlled browser frame clock to isolate encoder delays.
+
+## Motion fit
+Separate each edit so no frame interpolates between unrelated water levels. 09–16 now starts slower and ends faster. At 16 the left parapet is within about 20 display pixels at 480 wide (previously ~70). Added live double rendering during the 27.14–28.24 dissolve. In 32, the side wall position agrees but the channel ends too high in the frame. Test the concave lip seen from above.

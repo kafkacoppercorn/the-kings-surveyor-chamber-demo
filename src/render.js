@@ -22,7 +22,8 @@ void main(){
  gl_Position=vec4(position.xy,0.,1.);
 }`
 const display=`
-uniform sampler2D frame;
+uniform sampler2D frame,alternate;
+uniform float weight;
 uniform vec2 size;
 uniform vec3 source;
 uniform float time,light,glare,mask,scan,bleed,grain,level;
@@ -43,6 +44,7 @@ void main(){
  radius*=max(.86,source.z*.165);
  c+=glow*(vec3(.34,.126,.012)*exp(-radius*585.)+vec3(.073,.021,.036)*exp(-radius*8.));
  c+=glow*vec3(.12,.078,.003)*exp(-radius*1000.);
+ if(weight>0.)c=mix(c,texture2D(alternate,v).rgb,weight);
  vec2 cell=v*vec2(180.*size.x/size.y,135.);
  vec3 phosphor=cos(6.283185*cell.x+vec3(-.84,0.,.84));
  c*=1.+mask*.148*phosphor;
@@ -56,10 +58,11 @@ export function createRender(canvas){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(66.5,16/9,.035,65)
   const target=new T.WebGLRenderTarget(800,450)
   target.depthTexture=new T.DepthTexture(800,450)
+  const alternate=new T.WebGLRenderTarget(1,1)
   const settings={...defaults}
   const uniforms={}
   for(const [key,value] of Object.entries({...defaults,level:0,time:0,waterTime:0,flow:0,light:0,lamp:0,stone:stone(),
-    depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
+    alternate:alternate.texture,weight:0,depths:target.depthTexture,frame:target.texture,size:new T.Vector2(),source:new T.Vector3()}))uniforms[key]={value}
   const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide})
   const screen=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
@@ -76,9 +79,15 @@ export function createRender(canvas){
     uniforms.size.value.set(w,h)
   }
   resize();addEventListener('resize',resize)
-  return {scene,camera,mat,renderer,settings,resize,draw(args){
+  return {scene,camera,mat,renderer,settings,resize,draw(args,second){
     for(const key in settings)uniforms[key].value=settings[key]
     for(const key in args)uniforms[key].value=args[key]
+    if(second){
+      alternate.setSize(target.width,target.height)
+      renderer.setRenderTarget(alternate)
+      renderer.render(scene,camera)
+      return
+    }
     renderer.setRenderTarget(target)
     renderer.render(scene,camera)
     const p=uniforms.source.value.copy(args.lamp).applyMatrix4(camera.matrixWorldInverse)

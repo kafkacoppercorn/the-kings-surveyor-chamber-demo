@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
-import {machine,shot,rad,clamp} from './motion.js'
+import {machine,shot,dissolve,rad,clamp} from './motion.js'
 import {createRender} from './render.js'
 import {room} from './room.js'
 import {statue} from './statue.js'
@@ -138,12 +138,16 @@ function update(dt){
   if(!tour&&!inspecting&&(keys.size||drive&&!frozen))navigate(dt)
 }
 function render(){
-  const {level,turn,light,flow}=state
+  const other=tour?dissolve(t):null
+  if(other)renderView(other.state,other.eye,true,0)
+  renderView(state,eye,false,other?.weight||0)
+}
+function renderView({level,turn,light,flow},pose,second,weight){
   lift.rotation.y=turn*rad;lift.position.y=water.position.y=level
   lift.localToWorld(lantern.set(-.05,3.94,1))
-  camera.position.set(eye.x,eye.y,eye.z)
-  camera.rotation.set(eye.p*rad,eye.a*rad,0,'YXZ')
-  draw({level,light:light*settings.gold,flow,lamp:lantern,time,waterTime})
+  camera.position.set(pose.x,pose.y,pose.z)
+  camera.rotation.set(pose.p*rad,pose.a*rad,0,'YXZ')
+  draw({level,light:light*settings.gold,flow,lamp:lantern,time,waterTime,weight},second)
 }
 let last=performance.now()
 function frame(now){
