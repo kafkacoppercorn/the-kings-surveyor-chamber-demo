@@ -32,3 +32,6 @@ Twenty-seven local visibility maps calculated at startup carve the underside of 
 
 ## Ten bays
 17 s shows two scallops either side of the horizontal diameter with centres about ±105 px from it at a radius near 350 px (960-wide image). Try sin(18°), hence ten bays. Better arch spacing from 34 as well. Keep. Polygonal rim at 20, arches still look shallow, bridge hidden a beat too late at 13.
+
+## Depth and colour
+Curved the arcade, added a recessed band and repeated arches on the rear drum, a second lintel and water colour on the treads. Compare the 21 and 34 vault, which were too warm. The broad upper shadow now depends on distance. 08 lost some step contrast in the first bounce test, so reduced its strength. Next: restore the asymmetric shoulder seam and waist, then test the cycle in motion.

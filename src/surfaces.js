@@ -24,12 +24,12 @@ vec3 stonework(float id,float r){
  bool channel=id==4.;
  // Carry the brick bond separately from the granular stone, so the
  // dark lower edge survives mipmapping when seen across the chamber.
- vec2 scale=vault?vec2(.91,.268):channel?vec2(.98,.45):vec2(.88,.365);
- if(vault)scale.x*=.8;
+ vec2 scale=vault?vec2(1.11,.311):channel?vec2(.98,.45):vec2(.88,.365);
+ if(vault)scale.x*=.93;
  vec2 cell=U/scale;
  vec4 m=texture2D(stone,U*.152);
  vec2 weather=texture2D(stone,(P.xz+P.yy)/23.).gb;
- cell+=vec2(m.b-.5,m.a-.5)*vec2(.098,.047);
+ cell+=vec2(m.b-.5,m.a-.5)*vec2(.16,.095);
  cell.x+=.5*mod(floor(cell.y),2.);
  vec2 edge=min(fract(cell),1.-fract(cell));
  float mortar=min(edge.x*2.35,edge.y);
@@ -37,24 +37,25 @@ vec3 stonework(float id,float r){
  float chip=step(.73,m.a)*.12;
  float stoneValue=.74+.4*m.r+chip+(.36-m.b)*.1;
  float wall=step(13.45,r);
- float under=1.-step(9.4,P.y);
+ float under=1.-step(9.31,P.y);
  float rough=max(float(vault),wall*under);
  float seam=mix(1.,stoneValue*mix(1.-(.37+.52*rough),1.,chisel),relief);
  float stain=(weather.g-.5)*patina;
+ float dist=length(cameraPosition-P);
  float moss=smoothstep(.27,.65,weather.r+stain*.37);
  vec3 c;
  if(vault){
    float sky=pow(sat(1.-r/15.),1.34);
    c=mix(vec3(.136,.205,.237),vec3(.47,.67,.39),sky);
    c+=vec3(.24,.125,.11)*sky*sat((level-1.)/8.);
-   c*=1.15+stain*.31;
+   c*=1.06+stain*.31;
  }else{
    float reach=1.-smoothstep(9.3,12.4,r);
    float lum=reach*(.52+.37*moss)+.17*stain;
    if(id==0.){
      lum*=.56+.34*smoothstep(3.,9.,P.y);
      if(r>13.45)lum=.025+moss*.17;
-     if(r>13.45&&P.y>=9.4)lum=.13+.22*moss;
+     if(r>13.45&&P.y>=9.31)lum=.13+.22*moss;
    }
    if(P.y<2.1&&id==0.)lum*=.42;
    if(channel)lum=(.52+.22*moss+.2*stain)*(.54+.46*abs(normalize(N).y));
@@ -64,16 +65,40 @@ vec3 stonework(float id,float r){
    if(id==1.||channel)c+=vec3(.024,.033,.031);
    if(r>13.45&&P.y<9.3)c*=.81;
    c*=mix(1.,D.y,occlusion);
-   if(id==0.&&r>9.2&&r<12.5&&D.y<.71)c=vec3(.137,.206,.246);
-   if(id==0.&&r>13.45&&P.y>=9.4)c*=1.24;
-   if(id==1.&&P.y>9.2)c+=vec3(.022,.095,.082);
-   if(channel)c+=vec3(.017,.065,.09)+vec3(.32,.23,.06)*smoothstep(-6.5,-4.4,P.z)*step(2.,level);
-   if(channel&&P.y<9.35)c=vec3(.143,.208,.239)*(.52+.28*moss);
+   if(id==0.&&r>9.2&&r<12.5&&D.y<.71)c=vec3(.159,.216,.258);
+   if(wall*under>.5){
+     float arch=abs(fract(atan(P.x,P.z)*1.59155+.5)-.5);
+     float tunnel=length(vec2(arch*8.6,max(0.,P.y-4.32)));
+     c=mix(vec3(.175,.224,.258),vec3(.06,.099,.128),step(tunnel,1.71));
+     if(P.y<2.63)c*=.37;
+   }
+   if(id==1.&&r>11.5&&P.y<8.)c=vec3(.155,.218,.221);
+   if(P.y>8.85&&P.y<9.21&&r>9.4)c*=1.24;
+   if(id==0.&&r>13.45&&P.y>=9.31)c*=1.24;
+   if(id==1.&&P.y>9.2)c+=vec3(.01,.058,.061);
+   if(channel)c+=vec3(.016,.073,.098)+vec3(.22,.038,.007)*smoothstep(-8.,-4.4,P.z)*smoothstep(.0,7.,level)*smoothstep(-1.,1.,P.x);
+   if(channel&&P.y<9.35)c=vec3(.165,.226,.261)*(.6+.31*moss);
+   if(channel&&abs(P.z+4.44)<.02)c=vec3(.34,.48,.28)+vec3(.41,.211,.041)*smoothstep(1.,4.,level);
    if(r<8.&&P.y<=2.1)c*=vec3(.71,.81,1.02);
    if(channel&&P.y<9.38)c*=.71;
  }
+ if(id==0.&&r>9.4&&r<10.1)c+=vec3(.035,.081,.084);
  float reach=distance(lamp,P);
- c+=vec3(.48,.135,.083)*light/(1.+sq(reach*.248));
+ c+=vec3(.48,.135,.083)*light/(1.+sq(reach*.248))*(channel?.4:1.);
+ // Water-coloured bounce near the submerged treads and a broad shadow
+ // on the far drum. Both are softened with distance.
+ if(r<9.&&P.y<3.){
+   c+=vec3(.042,.122,.113)*light*(1.-smoothstep(.2,2.9,P.y-level));
+   c+=vec3(.02,.053,.053)*light;
+ }
+ if(r>9.&&P.y<9.3)c*=vec3(.88,.93,.97);
+ if(channel)c*=vec3(1.,1.,.98);
+ if(vault||r>13.45){
+   float farWall=smoothstep(5.,13.4,P.z)*smoothstep(9.4,11.,cameraPosition.y)*smoothstep(19.,25.,dist);
+   c*=vec3(1.)-farWall*vec3(.73,.63,.57);
+   c*=1.-.44*smoothstep(17.,29.,dist);
+   if(vault)seam=mix(seam,seam*(.72+.57*step(.5,m.a)),relief);
+ }
  return c*seam;
 }
 vec3 iron(float id){
@@ -81,7 +106,8 @@ vec3 iron(float id){
  float m=texture2D(stone,P.xz*.08).b;
  float lampSide=1./(1.+sq(distance(P,lamp)*.56));
  if(id==5.)lampSide*=.62;
- return mix(vec3(.07,.105,.15),id==5.?vec3(.41,.364,.194):vec3(.15,.202,.24),m)
+ if(length(P.xz)<6.&&id==3.)lampSide+=.45*light*smoothstep(-3.,2.,P.z);
+ return mix(vec3(.07,.105,.15),id==5.?vec3(.41,.364,.194):vec3(.148,.235,.234),m)
        +light*vec3(.48,.04,.12)*lampSide;
 }
 vec3 ripples(float r){
@@ -95,7 +121,11 @@ vec3 ripples(float r){
  float m=smoothstep(0.,6.,level);
  vec3 c=mix(vec3(.06,.21,.23),vec3(.026,.079,.119),smoothstep(1.,11.,r));
  c+=pool*vec3(.08,.27,.15)*(1.-m)*(1.-smoothstep(2.,6.,r));
- c+=pool*vec3(.019,.059,.044)*(edge-.46)*1.6;
+ float band=1.-smoothstep(1.7,4.7,abs(P.z));
+ c+=pool*vec3(.019,.059,.046)*(edge-.46)*mix(1.6,1.,m);
+ c+=pool*vec3(.008,.113,.111)*band*(.43+.57*m);
+ c-=pool*vec3(.048,.1,.09)*smoothstep(4.,11.,r)*m;
+ c+=pool*vec3(.04,.088,.121)*(1.-m);
  c+=vec3(.024,.077,.108)*smoothstep(7.,8.9,level);
  c+=vec3(.38,.178,.04)*light/(1.+sq(distance(P,lamp)*.59));
  float ring=fract((e-time*.69)*.94);
@@ -108,18 +138,18 @@ vec3 ripples(float r){
 vec3 cascade(float id){
  if(id==7.){
    vec4 rip=texture2D(stone,vec2(P.x,P.z-time*1.95)*vec2(.4,.13));
-   return vec3(.046,.18,.234)+fall*flow*vec3(.09,.27,.25)*smoothstep(.72,.86,rip.b);
+   return vec3(.056,.196,.24)+fall*flow*vec3(.09,.27,.25)*smoothstep(.72,.86,rip.b);
  }
  if(flow*fall<.01)discard;
- float h=P.y+time*5.;
+ float h=P.y+time*4.25;
  vec2 uv=vec2(U.x*.88,h*.03);
  float trail=texture2D(stone,uv+vec2(.13,h*.012)).b;
  float x=uv.x+.021*sin(h*1.6+uv.x*9.)+.033*trail;
  float streak=texture2D(stone,vec2(x,h*.044)).b;
  float stream=trail*.55+streak*.6;
  if(stream<.32+(1.-flow*fall)*.54)discard;
- vec3 c=mix(vec3(.069,.2,.24),vec3(.22,.62,.48),smoothstep(.44,.62,stream));
- return mix(c,vec3(.63,.72,.92),smoothstep(.63,.75,stream));
+ vec3 c=mix(vec3(.069,.2,.24),vec3(.22,.511,.44),smoothstep(.44,.62,stream));
+ return mix(c,vec3(.54,.65,.82),smoothstep(.63,.75,stream));
 }
 vec3 carving(float id){
  vec3 face=normalize(cross(dFdx(P),dFdy(P)));
