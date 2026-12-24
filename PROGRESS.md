@@ -92,3 +92,6 @@ All eleven 960 × 540 gallery images come from the offline build. Checked thumbn
 
 ## Frame numbers
 Comparing the encoded halves revealed one-frame slips at three edit points. Use the first displayed frame of each cut. tools/evidence.py detects [313, 551, 993, 1247, 1903] on both sides. Chrome 159 played the final pair at 1× and produced 35 timed visual samples with 0 of 2,109 frames dropped. Keyboard movie playback produced 28 samples with 4 of 1,680 dropped. Checked all samples. The native green-channel spectrum repeats at 6 × 8 pixels at all five tested times, even overhead.
+
+## Final live measurements
+On the virtual M1 Pro with ANGLE Metal, Chromium 161 measured 60.0 fps over the full 1280 × 720 replay (2,108 rAF intervals, p95 16.7 ms). Chrome 159 also reached 60.0 in both short samples at 960 and 1920 wide. SwiftShader at 960 returned 24.35 and 23.50. WebKit 27.2 and Firefox 162.0.1 also rendered and took input from disk and localhost. Rechecked offline equivalence, all effect changes, slider, keys and travel. Next: finish the illustrated article and assessment and validate the links.
