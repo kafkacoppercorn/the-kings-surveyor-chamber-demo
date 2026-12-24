@@ -20,7 +20,7 @@ const groups=[
     ['speed','Water motion','Adjust surface movement without changing lift speed.',2]
   ]],
   ['Display',[
-    ['coarse','Low resolution','Render at 450 lines instead of the window height.'],
+    ['coarse','Low resolution','Render at 360 lines instead of the window height.'],
     ['bleed','Soft edges','Colour spreads into adjacent display samples.',1.7],
     ['mask','Phosphor stripes','Vertical stripes on the bright face and chest.',1.8],
     ['scan','Scan lines','Horizontal bands across the stone.',1.8],

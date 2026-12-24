@@ -71,7 +71,7 @@ export function createRender(canvas){
   function resize(){
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
     renderer.setSize(innerWidth,innerHeight,false)
-    const h=settings.coarse?450:innerHeight,w=Math.round(camera.aspect*h)
+    const h=settings.coarse?360:innerHeight,w=Math.round(camera.aspect*h)
     target.setSize(w,h)
     uniforms.size.value.set(w,h)
   }

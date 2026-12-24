@@ -33,6 +33,7 @@ def pairs(dst,times):
     sheet=Image.new('RGB',(960,270*len(times)))
     for i,t in enumerate(times):
         for j,img in enumerate([Path('docs/ref')/(t+'.jpg'),dst/(t+'.png')]):
+            if not img.exists() and not j:img=Path('.work')/(t+'.jpg')
             if img.exists():sheet.paste(Image.open(img).resize((480,270)),(j*480,i*270))
     sheet.save(str(dst)+'.jpg',quality=94)
 

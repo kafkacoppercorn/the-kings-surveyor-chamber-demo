@@ -44,3 +44,6 @@ The visibility bake alone did not rescue the pale, smooth skirt. Rolled each pan
 
 ## Depth-aware glow and timing
 Replace the single brightness sample with a linearized depth comparison that tolerates the cage. A 5.2 s rAF sample per shot in Chromium 161 on SwiftShader returned 23.12/25.11 fps for Stair/Ascent at 960 × 540 and 17.01/12.15 at 1280 × 720. Metal on Apple Paravirtual delivered 60.0/60.0 at 1280 × 720 before the depth change. Measure the finished version again. Next: test coarser sampling and compare temporal stability.
+
+## Motion review, first recording
+Tested a 360-line colour target. The softer edges suit the reference and the mask remains independent. Live WebM of 9.2–16.5 delivered 369 frames over 7.30 s, but the simulation advanced 6.52 s during capture. Reviewed matched frames separately at 9.3, 11, 13, 14.5 and 16. The channel exits too late even at matching times. The final pitch is also too steep near 32. Next: retime those keys and capture with a controlled browser frame clock to isolate encoder delays.
