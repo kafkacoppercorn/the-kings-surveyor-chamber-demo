@@ -56,3 +56,6 @@ Curving the lip left the parapets in place and opened up the foot of the statue 
 
 ## Lens and wake
 dfeac2c moved back and narrowed the lens. 6aa2866 reverted it after 31 exposed the end of the trough and the head shrank. The footage at 16.65–19.4 shows the same bright fragments expanding and vanishing while the hem remains agitated. Use an approximately two-second broken crest and separate thresholded wash. Reduce the dome's polar aliasing, add soft top fill for the crown.
+
+## Off-path travel
+The first keyboard-only ride passed through the brass bars and the return stopped the water immediately. Added a clearance ramp around each rail, kept the flow through most of the descent, then recorded the whole route at 15 and 30 fps. It now reaches the walkway and returns without a cut. Next: check rear and lateral views, run individual switch comparisons and record final moving pairs.

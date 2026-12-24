@@ -81,8 +81,11 @@ canvas.onpointermove=e=>{
 // Interpolate remaining travel, so manual takeover never snaps the lift.
 function runLift(dt){
   const y=state.level,a=state.turn,up=drive>0
-  state.light=clamp(state.light+drive*dt*.3)
-  state.flow=clamp(state.flow+drive*dt*.72)
+  // In the footage the spill is still running throughout the descent.
+  // Fade only as the shrine settles into the lowest part of its travel.
+  const wake=up||y>1.3?1:-1
+  state.light=clamp(state.light+wake*dt*.35)
+  state.flow=clamp(state.flow+wake*dt*.77)
   state.level=clamp(y+drive*.61*dt,0,9.12)
   const target=up?-180:0
   state.turn+=(target-a)*clamp(.61*dt/Math.max(.06,up?9.12-y:y))
@@ -116,10 +119,19 @@ function navigate(dt){
     eye.x=bound*(r?eye.x/r:Math.sin(a));eye.z=bound*(r?eye.z/r:Math.cos(a))
   }
   const ceiling=12.33+8.35*Math.sqrt(1-(bound/14)**2)-.35
-  const inDeck=eye.z< -4.25&&Math.abs(eye.x)<2.36
+  const inDeck=eye.z< -4.19&&bound>=4.69&&Math.abs(eye.x)<2.36
   const stair=clamp(Math.ceil((bound-4.33)/.445),0,7)*.30
   const surface=state.level+.23
   let floor=Math.max(stair+.23,surface)
+  // Rise smoothly enough to cross the thin rail without a bar filling
+  // the lens. Avoid snapping the observer to the deck while underneath.
+  function clearance(radius,height){
+    const u=clamp((1.1-Math.abs(bound-radius))/.82)
+    floor=Math.max(floor,height*u+(1-u)*floor)
+  }
+  clearance(4.05,state.level+1.42)
+  clearance(5.72,2.88)
+  clearance(7.45,3.8)
   if(bound>9.17)floor=Math.max(floor,9.65)
   if(inDeck){
     if(old.y<8.76&&surface<8.51)eye.y=Math.min(eye.y,8.52)
