@@ -14,3 +14,6 @@
 
 Research: [developer's CRT study](https://retrogameengine.com/) suggests treating the display as a separate stage. [Three geometry](https://threejs.org/manual/pages/custom-buffergeometry.html) for indexed surface construction. [GPU Gems](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) for separating water detail from large motion. None specifies the clip's actual shaders.
 Next: fit the room and camera, build a playable blockout. Three r180 vendored for offline launch.
+
+## Blockout · 5147e2b
+Fit a 6-unit figure to crown, lamp, palm and bridge corners using least squares. First offscreen image in docs/studies/structure.png. Mac display initialization stalled on three browser engines. After a workspace restart Chromium 161 launched successfully with SwiftShader. Captured 4 and 8 s, consistent with offscreen. Overhead spillway reaches too little into the frame, scallops too small. Next, sculpt the figure before finalizing composition.
