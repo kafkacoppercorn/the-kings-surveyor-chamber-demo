@@ -17,3 +17,6 @@ Next: fit the room and camera, build a playable blockout. Three r180 vendored fo
 
 ## Blockout · 5147e2b
 Fit a 6-unit figure to crown, lamp, palm and bridge corners using least squares. First offscreen image in docs/studies/structure.png. Mac display initialization stalled on three browser engines. After a workspace restart Chromium 161 launched successfully with SwiftShader. Captured 4 and 8 s, consistent with offscreen. Overhead spillway reaches too little into the frame, scallops too small. Next, sculpt the figure before finalizing composition.
+
+## First carving
+Reference 04 has a diagonally wrapped sleeve and a gaze lowered toward the lamp. The first mesh holds the pose but the sleeve and hair are bulky. Broad red shadows merge the pleats. Test sculpted returns and local occlusion against views 04, 13 and 27.
