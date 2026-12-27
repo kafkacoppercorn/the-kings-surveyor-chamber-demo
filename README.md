@@ -2,6 +2,8 @@
 
 **[Play the demo in your browser](https://kafkacoppercorn.github.io/the-kings-surveyor-chamber-demo/)**
 
+This demo is based on [original footage of *The King’s Surveyor*](https://x.com/AnalogDreamDev/status/2135936225450316056) shared on X by the game’s developer, Analog Dream Dev.
+
 Use a desktop browser with JavaScript and WebGL 2 enabled. Press **B** for the rendering breakdown. To play offline, download [Play.html](Play.html) and open it in your browser. The file includes Three.js and all of the game code.
 
 Leave the controls alone to follow the 35-second sequence. Drag to look or press **WASD** to leave the route at any time. Press **E** to run the mechanism, **Space** to ride it and **E** again to reverse. **R** returns to the opening shot.
