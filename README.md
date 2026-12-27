@@ -1,6 +1,8 @@
 # The King’s Surveyor · The Chamber
 
-**Open [Play.html](Play.html) in a desktop browser. Press B for the rendering breakdown.** The single file includes Three.js and all of the game code. It works offline with JavaScript and WebGL 2 enabled. No installation or server is needed to play.
+**[Play the demo in your browser](https://kafkacoppercorn.github.io/the-kings-surveyor-chamber-demo/)**
+
+Use a desktop browser with JavaScript and WebGL 2 enabled. Press **B** for the rendering breakdown. To play offline, download [Play.html](Play.html) and open it in your browser. The file includes Three.js and all of the game code.
 
 Leave the controls alone to follow the 35-second sequence. Drag to look or press **WASD** to leave the route at any time. Press **E** to run the mechanism, **Space** to ride it and **E** again to reverse. **R** returns to the opening shot.
 
